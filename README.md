@@ -1,19 +1,82 @@
 <p align="center"><img src="plugins/github-profile-audit/.claude-plugin/icon.png" width="96"></p>
 
-# GitHub Profile Audit: a Claude plugin
+# GitHub Profile Audit
 
-**Audit any GitHub profile with machine-learning models trained on 20,934 real developers.** Claude scores how likely the developer *and their work* are to go unnoticed, checks whether their activity is slowing down, names the repos that need fixing, and returns a ranked, evidence-based fix plan.
+**Tells developers why their GitHub goes unnoticed, and exactly what to fix first.** A Claude plugin powered by machine-learning models trained on 20,934 real developers.
 
-> **Built on:** [GitHub Developer Risk Prediction using Behavioral Analytics](https://github.com/tashok7003/GitHub-Developer-Productivity-Risk-Prediction-using-Behavioral-Analytics), the ML project where the data was collected and the models were trained and evaluated.
+> **Built on:** [GitHub Developer Risk Prediction using Behavioral Analytics](https://github.com/tashok7003/GitHub-Developer-Productivity-Risk-Prediction-using-Behavioral-Analytics), the ML project where I collected the data and trained and evaluated the models. This repo is the product built on top of it.
 
 ```text
 You:     Audit my GitHub, tashok7003
-Claude:  GitHub Visibility Audit: @tashok7003
-         Visibility risk: HIGH (High 77% · Medium 20% · Low 3%) · actual: 3 followers, 4 stars
+Claude:  Visibility risk: HIGH (77%) · actual: 3 followers, 4 stars
          Driving it: 0 of 14 repos licensed · 0 with topics · 0 gists
          Activity trend: ACTIVE (39% risk), only 12 active days last year
-         Fix plan: 1. MIT license on all repos  2. Topics on each repo  3. Describe workradar-app, ...
+         Fix plan: 1. MIT license on all repos (15 min)  2. Topics on each repo (20 min)  3. Describe workradar-app, ...
 ```
+
+---
+
+## 1. The problem
+
+GitHub is a hiring filter. Recruiters skim a profile for seconds, and early-career developers especially often have solid projects that nobody sees. The advice they find is generic ("be more active", "build projects"), so they can't tell:
+- **What** is actually holding *their* profile back
+- **Which** fix is worth their limited time
+- **Whether** a change made any difference
+
+**Opportunity:** turn 20,934 developers' worth of data into a personal, ranked, evidence-backed fix list, delivered inside the AI assistant people already use.
+
+## 2. Who it's for
+
+| User | Job to be done | What they get |
+|---|---|---|
+| **Job-seeking developers and freshers** (primary) | "Make my GitHub recruiter-ready before I apply." | Risk score, top weaknesses, a fix plan with time estimates, a rewritten bio and repo descriptions |
+| **Career coaches and bootcamp mentors** | "Give each student specific, consistent feedback quickly." | The same audit for every student, so comparisons are like-for-like |
+| **Open-source developers** | "Why doesn't my work get stars?" | Repo-hygiene gaps by name, plus discovery advice |
+
+**Explicitly not for:** screening or ranking job candidates. The models measure *visibility signals*, not skill, and the product declines that use (see decision 6).
+
+## 3. The product
+
+One request → one report:
+1. **Verdict:** visibility risk (High / Medium / Low) with probabilities, next to the person's *real* followers and stars.
+2. **Why:** the signals pushing risk up and down, each with the person's own numbers.
+3. **Activity trend:** whether their contribution pace is slipping (early warning).
+4. **Repo health:** the exact repos missing a license, description, topics or demo link.
+5. **Fix plan:** at most 7 actions, ranked by impact ÷ effort, each with evidence and a time estimate.
+6. **Rewrites:** a new bio, and descriptions for repos that lack one.
+
+## 4. Key product decisions
+
+| # | Decision | Options considered | Chose | Why |
+|---|---|---|---|---|
+| 1 | **What "visibility" means** | Followers only · followers + stars | **Followers + stars** | Followers measure interest in the *person*, stars in their *work*. A fresher with an unknown name but a popular repo *is* visible. |
+| 2 | **Accuracy vs trustworthy advice** | Plain XGBoost (69.6%) · monotonic XGBoost (68.8%) | **Monotonic**, −0.8 points | The more accurate model said "5 new repos *raises* your risk" while advising "publish more". Contradictory advice destroys trust faster than 0.8 points of accuracy. |
+| 3 | **Redefine a failing feature** | Keep the 3-class decline model (82% "accuracy") · redesign | **Redesigned as binary, optimised for recall** | The 82% came from predicting "Active" for everyone; it caught 1–2% of real slowdowns. The redesign catches 63%. The metric now matches the user's need. |
+| 4 | **Zero-install** | Ship the XGBoost model files · export to plain Python | **Plain Python** | In testing, model files broke across XGBoost versions ("input stream corrupted"). Any install step loses users; the export gives identical predictions with no dependencies. |
+| 5 | **Token friction** | Require a GitHub token · graceful fallback | **Fallback to profile-only mode** | The first audit should work with zero setup. The token unlocks the full audit later (progressive onboarding). |
+| 6 | **Guardrails** | Allow any use · restrict | **Decline candidate screening; no growth hacks** | Protects users from misuse (biased hiring filters) and protects the product's credibility (no follow-for-follow or star-buying advice). |
+| 7 | **Distribution** | Web app · CLI · Claude plugin | **Claude plugin + Claude app skill** | Meet users where they already ask for career help. No hosting, no accounts, no UI to maintain. |
+
+## 5. Success metrics
+
+| Type | Metric | Current | Target |
+|---|---|---|---|
+| **Quality** (model) | Visibility accuracy, 3 classes | **68.8%** (baseline 41.0%) | ≥ 70% next model version |
+| | Slowdowns caught (activity trend) | **63%** at 27% precision (18% base rate) | ≥ 35% precision at the same recall |
+| **Reliability** | Plugin vs original models | **100%** identical (1,500 rows) | stays 100% (offline tests) |
+| | Offline test suite | **14 / 14** passing | 100% on every release |
+| **Report quality** | [Report rubric](evals/report_rubric.md) score | not measured yet | ≥ 11 / 12, 0 invented numbers |
+| **Live accuracy** | [Live benchmark](evals/live_benchmark.py) on fresh developers | not measured yet | within 5 points of test accuracy |
+| **Outcome** (north star) | Users whose risk level improves on a re-audit after fixes | not measured yet | ≥ 50% of returning users |
+| **Adoption** | Installs · re-audits per user | launch pending | first 100 installs |
+
+## 6. Roadmap
+
+| Now | Next | Later |
+|---|---|---|
+| Run the live benchmark and the report rubric | Re-audit comparison ("you moved from High 77% → Medium 52%") | Monthly activity signals to catch slowdowns earlier |
+| Publish on Claude Code marketplaces and Agensi | One-click fixes (licenses, topics, descriptions) through the GitHub API, with user approval | Role-specific profiles (data analyst vs backend vs ML) |
+| Collect first user feedback | Batch mode for coaches (a class of students) | Benchmarks by country and experience level |
 
 ---
 
@@ -28,113 +91,82 @@ On older Claude Code versions, use two steps:
 /plugin marketplace add tashok7003/github-profile-audit
 /plugin install github-profile-audit@github-profile-audit
 ```
-Then just ask: *"Audit the GitHub profile torvalds"*, or run `/github-profile-audit:github-profile-audit <username>`.
-For several profiles, the bundled **`github-profile-auditor`** subagent runs the audits in its own context.
+Then ask *"Audit the GitHub profile torvalds"*, or run `/github-profile-audit:github-profile-audit <username>`. For several profiles, the bundled **`github-profile-auditor`** subagent runs each audit in its own context.
 
-For the full audit (activity data + activity-trend model), give it a GitHub token. A classic token with **no scopes** is enough ([create one](https://github.com/settings/tokens)):
-```bash
-export GITHUB_TOKEN=ghp_xxx           # or: gh auth login   (the GitHub CLI token is picked up automatically)
-```
-Without a token it still works in **profile-only mode**.
+For the full audit, set a GitHub token (classic, **no scopes**, [create one](https://github.com/settings/tokens)): `export GITHUB_TOKEN=ghp_xxx`, or sign in with `gh auth login`. Without a token it runs in **profile-only mode**.
 
 ### Claude app (claude.ai / desktop)
 1. Download [`dist/github-profile-audit.zip`](dist/github-profile-audit.zip).
-2. In Claude: **Customize → Skills → + → Upload a skill**, and choose the ZIP.
-3. Make sure **code execution** is on, and that `api.github.com` is allowed in your code-execution network settings.
+2. In Claude: **Customize → Skills → + → Upload a skill**.
+3. Turn on code execution, and allow `api.github.com` in the code-execution network settings.
 
-The Claude app usually runs without a GitHub token, so it uses **profile-only mode**. Use Claude Code for the full audit.
+The Claude app usually has no GitHub token, so it runs **profile-only mode**. Use Claude Code for the full audit.
 
-**Requirements:** Python 3.8+. **Nothing to install**: the models run in plain Python.
-
----
-
-## What it measures
-
-| Model | Question | Held-out test result | Baseline |
-|---|---|---|---|
-| **Visibility risk** (High / Medium / Low) | Will the developer *and their work* go unnoticed? | **68.8%** accuracy, ROC-AUC **0.853** | 41.0% |
-| **Activity trend** (At risk / Active) | Is this year's contribution pace below half of last year's? | catches **63%** of slowdowns, **27%** precision | 18% base rate |
-| Profile-only visibility (no token) | Same question, profile signals only | **63.9%** accuracy | 34.5% |
-
-- **Visibility:** High = under 20 followers **and** under 10 stars; Low = 100+ followers **or** 100+ stars.
-- **No outcome leakage:** followers and stars are **never model inputs**. Predictions come from 54 activity and profile signals the developer controls.
-- **Monotonic model:** more original work can never raise the predicted risk, so the advice is always consistent.
-
-Full methodology: [`methodology.md`](plugins/github-profile-audit/skills/github-profile-audit/reference/methodology.md) · training code, data and reports: [ML project](https://github.com/tashok7003/GitHub-Developer-Productivity-Risk-Prediction-using-Behavioral-Analytics).
+**Requirements:** Python 3.8+, nothing to install.
 
 ---
+
+## Under the hood
+
+| Model | Question | Held-out test result |
+|---|---|---|
+| Visibility risk | Will the developer *and their work* go unnoticed? | **68.8%** accuracy (baseline 41.0%), ROC-AUC 0.853 |
+| Activity trend | Is this year's pace below half of last year's? | catches **63%** of slowdowns, 27% precision (base rate 18%) |
+| Profile-only (no token) | Same as visibility, from profile signals only | **63.9%** accuracy (baseline 34.5%) |
+
+- **Leak-free:** followers and stars are never inputs; predictions come from 54 activity and profile signals the developer controls.
+- **Monotonic:** more original work can never raise the predicted risk.
+- **Explainable:** per-feature contributions add up exactly to each prediction.
+
+```text
+username ─► GitHub GraphQL (one read-only call) ─► 54 features (same code as training)
+        ─► visibility model + activity-trend model (pure-Python scorer) ─► JSON ─► Claude writes the report
+```
+
+Full methodology: [`methodology.md`](plugins/github-profile-audit/skills/github-profile-audit/reference/methodology.md) · data, training and reports: [ML project](https://github.com/tashok7003/GitHub-Developer-Productivity-Risk-Prediction-using-Behavioral-Analytics).
 
 ## Evaluation
 
-| Layer | How it's tested | Result |
+| Layer | Test | Status |
 |---|---|---|
-| Model quality | Held-out test sets in the [ML project](https://github.com/tashok7003/GitHub-Developer-Productivity-Risk-Prediction-using-Behavioral-Analytics#-results) | see table above |
-| Model parity | Bundled pure-Python scorer vs the original XGBoost models on 1,500 real rows | ✅ identical (max difference < 1e-6, 100% same labels) |
-| Feature parity | GitHub data → features vs the ML project's training code, 50 test profiles | ✅ identical |
-| Behaviour | Monotonicity, valid probabilities, decision threshold, explanations add up exactly | ✅ pass |
-| Edge cases | Empty/new accounts, organizations, URLs and `@names`, no-token mode, output schema | ✅ pass |
-| Live accuracy | [`live_benchmark.py`](evals/live_benchmark.py): fresh developers balanced across follower ranges | run it yourself; results go to `evals/results/` |
-| Report quality | [`report_rubric.md`](evals/report_rubric.md): 12-point checklist + 3 must-pass scenarios | manual |
+| Model quality | Held-out test sets in the ML project | ✅ see table above |
+| Model parity | Plugin scorer vs original XGBoost, 1,500 real rows | ✅ identical |
+| Feature parity | GitHub data → features vs training code, 50 test profiles | ✅ identical |
+| Behaviour and edge cases | Monotonicity, thresholds, empty accounts, organizations, URLs, no-token mode | ✅ 14 / 14 |
+| Live accuracy | [`evals/live_benchmark.py`](evals/live_benchmark.py) on fresh developers | ⏳ pending |
+| Report quality | [`evals/report_rubric.md`](evals/report_rubric.md): 12 checks + 3 must-pass scenarios | ⏳ pending |
 
-Run the offline suite (no network, no installs):
 ```bash
-python -m unittest discover -s evals -v
-```
-Run the live benchmark (needs `GITHUB_TOKEN`, about 10 minutes):
-```bash
-python evals/live_benchmark.py --per-stratum 50
+python -m unittest discover -s evals -v                 # offline, no installs
+python evals/live_benchmark.py --per-stratum 50          # live, needs GITHUB_TOKEN
 ```
 
----
-
-## How it works
-
-```text
-username ──► GitHub GraphQL API (one read-only call)
-               │  profile · up to 100 repos · commits/PRs/issues/reviews for 3 time windows
-               ▼
-         54 features  (same code as the training pipeline)
-               ▼
-   ┌───────────────────────────────┬───────────────────────────────┐
-   │ Visibility risk               │ Activity trend                │
-   │ monotonic ordinal XGBoost     │ class-weighted XGBoost        │
-   └───────────────────────────────┴───────────────────────────────┘
-               ▼   exported to JSON, scored in pure Python with per-feature contributions
-         JSON ──► Claude writes the report + ranked fix plan (SKILL.md)
-```
+<details>
+<summary><b>Repository layout and maintenance</b></summary>
 
 ```text
 .claude-plugin/marketplace.json          # Claude Code marketplace
 plugins/github-profile-audit/
   .claude-plugin/plugin.json
-  skills/github-profile-audit/
-    SKILL.md                             # instructions Claude follows
-    scripts/audit.py                     # fetch → features → score → repo checks
-    scripts/scorer.py                    # dependency-free XGBoost scorer
-    scripts/gh_data.py                   # GraphQL query + parser (same as training)
-    scripts/*.json                       # exported models
-    reference/                           # fix playbook, methodology
+  skills/github-profile-audit/           # SKILL.md, scripts (audit, scorer, GraphQL), models, reference docs
   agents/github-profile-auditor.md       # subagent for multi-profile audits
 evals/                                   # offline tests, live benchmark, report rubric
-tools/                                   # export models, build fixtures, package the ZIP (developer only)
+tools/                                   # export models, build fixtures, package the ZIP
 dist/github-profile-audit.zip            # Claude app upload
 ```
 
-**Updating the models** after retraining the ML project:
+After retraining the ML project:
 ```bash
 python tools/export_models.py --ml-repo ../GitHub-Developer-Productivity-Risk-Prediction-using-Behavioral-Analytics
 python tools/build_fixtures.py --ml-repo ../GitHub-Developer-Productivity-Risk-Prediction-using-Behavioral-Analytics
-python -m unittest discover -s evals
-python tools/package_skill.py
+python -m unittest discover -s evals && python tools/package_skill.py
 ```
 Each exported model records the ML-project commit it came from.
+</details>
 
----
-
-## Privacy, safety and limits
-- **Read-only:** calls go only to `api.github.com`. Nothing is stored or sent anywhere else. Tokens are read from the environment and never printed.
-- **Not for hiring decisions:** the models measure *visibility signals*, not skill or productivity. The skill declines to screen or rank candidates.
-- **Associations, not guarantees:** trained on a snapshot of developers from large open-source projects (more active than average). Private work is invisible except as a count. The activity trend is a moderate early-warning signal (ROC-AUC 0.68).
+## Privacy and limits
+- **Read-only:** calls go only to `api.github.com`. Nothing is stored or sent elsewhere, and tokens are never printed.
+- **Associations, not guarantees:** trained on developers from large open-source projects, who are more active than average. Private work is invisible except as a count.
 
 ## License
 MIT © Ashok T · [GitHub](https://github.com/tashok7003) · [LinkedIn](https://linkedin.com/in/ashok--profile)
