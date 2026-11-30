@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -30,6 +31,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import gh_data  # noqa: E402
 import scorer  # noqa: E402
+from paste import AuditError, api_urls, parse_paste  # noqa: E402
 
 LABELS = {
     "repos_per_year": "Public repos created per year", "following": "Developers followed",
@@ -94,17 +96,21 @@ def _request(url, token=None, body=None):
         except Exception:
             pass
         if e.code in (403, 429) and (e.headers.get("X-RateLimit-Remaining") == "0" or "rate limit" in body.lower()):
-            fail("GitHub rate limit reached; set GITHUB_TOKEN or retry after the limit resets", "rate_limit")
+            raise AuditError("GitHub rate limit reached; set GITHUB_TOKEN or retry after the limit resets",
+                             "rate_limit")
         if e.code == 401:
-            fail("GitHub token is invalid or expired", "bad_token")
+            raise AuditError("GitHub token is invalid or expired", "bad_token")
         if e.code == 404:
-            fail("user not found", "not_found")
+            raise AuditError("user not found", "not_found")
         if e.code in (403, 407):
-            fail("this environment blocks access to GitHub user data (a network or proxy policy, not "
-                 "a GitHub limit)", "blocked", body)
-        fail(f"GitHub API error {e.code}", "http_error", body)
+            raise AuditError("this environment blocks access to GitHub user data (a network or proxy "
+                             "policy, not a GitHub limit)", "blocked", body)
+        raise AuditError(f"GitHub API error {e.code}", "http_error", body)
     except urllib.error.URLError as e:
-        fail(f"could not reach api.github.com ({e.reason})", "blocked")
+        raise AuditError(f"could not reach api.github.com ({e.reason})", "blocked")
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        raise AuditError("api.github.com returned something that isn't JSON (a proxy or captive "
+                         "portal page?)", "blocked")
 
 
 def fetch_graphql_user(login: str, token: str) -> dict:
@@ -117,24 +123,34 @@ def fetch_graphql_user(login: str, token: str) -> dict:
     user = (body.get("data") or {}).get("user")
     if user is None:
         errs = "; ".join(e.get("message", "") for e in body.get("errors", []))
-        fail(f"no GitHub user '{login}' (or it is an organization/bot). {errs}".strip())
+        if any(e.get("type") == "NOT_FOUND" for e in body.get("errors", [])) or "Could not resolve" in errs:
+            raise AuditError(f"user '{login}' not found, or it is an organization/bot account", "not_found")
+        raise AuditError(f"GitHub GraphQL returned no data: {errs}".strip(), "http_error")
     return user
 
 
 WHERE_IT_WORKS = [
+    "Anywhere, in paste mode: the user opens two public api.github.com links in a browser and pastes the text",
     "Claude Code on your own computer (terminal or desktop app), with or without GITHUB_TOKEN",
     "The Claude app (claude.ai / desktop / mobile) with this skill uploaded, code execution on, "
     "and api.github.com allowed in the code-execution network settings",
 ]
 
 
-def fail(msg: str, kind: str = "error", detail: str = ""):
+def fail(msg: str, kind: str = "error", detail: str = "", login: str | None = None):
     out = {"error": msg, "error_type": kind}
     if kind == "blocked":
         out["detail"] = detail.strip()[:300]
         out["works_in"] = WHERE_IT_WORKS
+        if login:
+            out["paste_mode"] = {
+                "how": "Ask the user to open these public links in their own browser (no login needed), "
+                       "copy each page's full text, and paste it. Save it to a file and run: "
+                       "audit.py --paste <file>",
+                "urls": api_urls(login)}
         out["note"] = ("Cloud sandboxes such as Claude Code on the web only allow GitHub data for the "
-                       "repositories attached to the session. Do not estimate an audit from other sources.")
+                       "repositories attached to the session. Never estimate an audit from web summaries "
+                       "or memory: the models need exact inputs.")
     print(json.dumps(out, indent=2))
     sys.exit(1)
 
@@ -288,31 +304,62 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("username", nargs="?")
     ap.add_argument("--no-token", action="store_true", help="no-token audit (profile + repositories)")
+    ap.add_argument("--paste", help="file (or - for stdin) with API responses the user copied from a browser")
     ap.add_argument("--graphql-json")
     ap.add_argument("--profile-json")
     ap.add_argument("--repos-json")
     a = ap.parse_args()
-    now = datetime.now(timezone.utc)
-    if a.username:
-        a.username = a.username.strip().strip("/").split("/")[-1].lstrip("@")
+    if a.username is not None:
+        a.username = clean_username(a.username)
+    elif not (a.paste or a.graphql_json or a.profile_json):
+        fail("give a GitHub username (or --paste FILE with copied API responses)", "bad_input")
+    try:
+        out = run(a)
+    except AuditError as e:
+        fail(e.message, e.kind, e.detail, a.username)
+    print(json.dumps(out, indent=2))
 
+
+def clean_username(raw: str) -> str:
+    u = raw.strip().strip("/").split("?")[0].split("#")[0]
+    u = u.split("github.com/")[-1].split("/")[0].lstrip("@").strip()
+    if not re.fullmatch(r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})", u or ""):
+        fail(f"'{raw}' is not a valid GitHub username", "bad_input")
+    return u
+
+
+def run(a) -> dict:
+    now = datetime.now(timezone.utc)
     user = profile = repos = None
+    notes = []
     if a.graphql_json:
-        user = json.loads(Path(a.graphql_json).read_text())
-    elif a.profile_json:
-        profile = json.loads(Path(a.profile_json).read_text())
-        repos = json.loads(Path(a.repos_json).read_text()) if a.repos_json else None
+        user = json.loads(Path(a.graphql_json).read_text(encoding="utf-8"))
+    elif a.paste or a.profile_json:
+        if a.paste:
+            text = sys.stdin.read() if a.paste == "-" else Path(a.paste).read_text(encoding="utf-8", errors="replace")
+        else:
+            text = Path(a.profile_json).read_text(encoding="utf-8", errors="replace")
+            if a.repos_json:
+                text += "\n" + Path(a.repos_json).read_text(encoding="utf-8", errors="replace")
+        profile, repos, warn = parse_paste(text, a.username)
+        notes += warn
+        notes.append("data pasted by the user from GitHub's public API")
     elif a.username:
         token = None if a.no_token else find_token()
         if token:
-            user = fetch_graphql_user(a.username, token)
-        else:
+            try:
+                user = fetch_graphql_user(a.username, token)
+            except AuditError as e:
+                if e.kind in ("not_found", "bad_input"):
+                    raise
+                notes.append(f"full mode unavailable ({e.message}); fell back to no-token mode")
+        if user is None:
             profile = _request(f"https://api.github.com/users/{a.username}")
             if profile.get("type") != "User":
-                fail("this is an organization or bot account, not a developer profile")
+                raise AuditError("this is an organization or bot account, not a developer profile", "not_a_user")
             repos = fetch_rest_repos(profile["login"])
     else:
-        ap.error("give a username, --graphql-json or --profile-json")
+        raise AuditError("give a GitHub username (or --paste FILE)", "bad_input")
 
     if user is not None:                                   # full mode: v3 models
         row = gh_data.parse_user(user, now)
@@ -338,7 +385,7 @@ def main():
                                         and row["contributions_1y"] < 10)
     else:                                                  # no-token mode: profile + repository signals
         if "created_at" not in profile:
-            fail(f"not a GitHub user profile: {profile.get('message', '')}")
+            raise AuditError(f"not a GitHub user profile: {profile.get('message', '')}", "not_a_user")
         row = rest_row(profile, now)
         row.update(rest_repo_features(profile["login"], profile, repos or [], now))
         feats = engineer(row)
@@ -356,9 +403,11 @@ def main():
                                "twitter": profile.get("twitter_username"), "hireable": profile.get("hireable")},
             "repo_checks": checks,
         }
+    if notes:
+        out["warnings"] = notes
     out["note"] = ("Followers and stars are never model inputs; predictions come from activity and "
                    "profile signals. Associations from 20,934 developers, not guarantees.")
-    print(json.dumps(out, indent=2))
+    return out
 
 
 if __name__ == "__main__":

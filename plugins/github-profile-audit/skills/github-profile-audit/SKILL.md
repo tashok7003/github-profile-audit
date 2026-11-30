@@ -36,13 +36,27 @@ Visibility = followers (interest in the person) + stars (interest in their work)
    - If `${CLAUDE_SKILL_DIR}` is not substituted in your environment (e.g. the Claude app), run `python3 scripts/audit.py <username>` from this skill's folder. On Windows use `python` if `python3` is not found.
    - In Claude Code the username may arrive as the command argument: $ARGUMENTS
    - **Full mode** (both models, activity data) needs a GitHub token. The script finds one in `GITHUB_TOKEN`, `GH_TOKEN` or the GitHub CLI (`gh auth token`). A classic token with **no scopes** is enough: github.com/settings/tokens.
+   - **Token blocked or invalid?** The script falls back to no-token mode by itself and adds a warning.
    - **No token?** The script falls back automatically to **no-token mode**: a visibility model on 26 profile and repository signals (66.4% test accuracy, vs 68.8% with a token), full repo checks, and no activity trend. Tell the user that a token adds the activity trend and activity-based drivers.
    - Network: read-only calls to `api.github.com` only. In the Claude app, `api.github.com` must be allowed in the code-execution network settings; there is usually no token there, so no-token mode is expected.
    - On `{"error": ...}`, act on `error_type`:
      - `rate_limit`: suggest a token, or retrying after the limit resets.
      - `not_found`: confirm the spelling.
      - `bad_token`: ask the user to create a new token.
-     - `blocked`: this environment (e.g. Claude Code on the web, a locked-down sandbox) doesn't allow GitHub user data. Say so plainly and list the `works_in` options. **Never** produce an audit from web summaries, memory or guesses: the models need exact inputs.
+     - `blocked`: this environment (e.g. Claude Code on the web, a locked-down sandbox) doesn't allow GitHub user data. Say so in one sentence, then offer **paste mode** (step 1b). **Never** produce an audit from web summaries, memory or guesses: the models need exact inputs.
+     - `bad_input`: the username isn't valid; ask for the correct one.
+   - If the output has `warnings`, mention them briefly in the report (e.g. full mode fell back to no-token mode, or the repository list was incomplete).
+
+1b. **Paste mode** (when GitHub is blocked, or the user prefers it):
+   1. Give the user the two links from the error's `paste_mode.urls` and ask them to open each one in their own browser (public, no login needed), select all, copy, and paste the text back here.
+      - Firefox: click **Raw Data** first. Chrome: untick **Pretty-print** if it's shown.
+      - If they have more than 100 repositories, also ask for `...&page=2` (and `page=3`).
+   2. Save everything they pasted, exactly as given, to a file, and run:
+      ```bash
+      python3 ${CLAUDE_SKILL_DIR}/scripts/audit.py <username> --paste <file>
+      ```
+   3. If the result is a `bad_paste` error, relay its message (it says exactly what to re-copy). Never fix or fill in the pasted data yourself.
+   - Paste mode gives the no-token audit (no activity trend).
      - An organization or bot account: the audit doesn't apply.
 
 2. **Read the JSON:**

@@ -64,7 +64,7 @@ One request → one report:
 | **Quality** (model) | Visibility accuracy, 3 classes | **68.8%** (baseline 41.0%) | ≥ 70% next model version |
 | | Slowdowns caught (activity trend) | **63%** at 27% precision (18% base rate) | ≥ 35% precision at the same recall |
 | **Reliability** | Plugin vs original models | **100%** identical (1,500 rows) | stays 100% (offline tests) |
-| | Offline test suite | **17 / 17** passing | 100% on every release |
+| | Offline test suite | **52 / 52** passing | 100% on every release |
 | **Report quality** | [Report rubric](evals/report_rubric.md) score | not measured yet | ≥ 11 / 12, 0 invented numbers |
 | **Live accuracy** | [Live benchmark](evals/live_benchmark.py) on 150 fresh developers | **59.3%** (baseline 49.3%) ❌ 9.5 points below test | within 5 points of test accuracy (v4) |
 | | Severe errors (High ↔ Low) on fresh developers | **6.7%** ✅ | ≤ 10% |
@@ -125,7 +125,8 @@ The Claude app usually has no GitHub token, so it runs **no-token mode**. Use Cl
 |---|---|
 | Claude Code on your computer (terminal, VS Code, desktop app) | ✅ full mode with a token, no-token mode without |
 | Claude app (claude.ai, desktop, mobile) with the skill uploaded | ✅ no-token mode, once `api.github.com` is allowed in the code-execution network settings |
-| Claude Code **on the web** (cloud sessions) | ❌ these sandboxes only allow GitHub data for the session's own repositories. The audit says so clearly and never estimates results from other sources |
+| Claude Code **on the web** (cloud sessions) | ✅ via **paste mode**: the sandbox blocks GitHub user data, so Claude gives you two public links, you open them in your browser and paste the text, and it audits that exact data. It never estimates results from other sources |
+| Anywhere GitHub is blocked or rate-limited | ✅ paste mode, as above |
 
 ---
 
@@ -156,7 +157,8 @@ Full methodology: [`methodology.md`](plugins/github-profile-audit/skills/github-
 | Model parity | Plugin scorer vs original XGBoost, 1,500 real rows | ✅ identical |
 | No-token parity | Token-free REST data → same features as GraphQL training data, 50 test profiles | ✅ identical |
 | Feature parity | GitHub data → features vs training code, 50 test profiles | ✅ identical |
-| Behaviour and edge cases | Monotonicity, thresholds, empty accounts, organizations, URLs, no-token mode | ✅ 17 / 17 |
+| Behaviour and edge cases | Monotonicity, thresholds, empty accounts, organizations, URLs, no-token mode | ✅ |
+| Environments and pastes | Blocked sandboxes, proxies, rate limits, bad tokens, network down; pasted data with code fences, prose, wrong order, cut-off JSON, HTML pages, Firefox/Chrome viewers, other users' repos, 300+ repos | ✅ [`test_edge_cases.py`](evals/test_edge_cases.py) |
 | Live accuracy | [`evals/live_benchmark.py`](evals/live_benchmark.py) on 150 fresh random developers | ✅ measured: **59.3%** accuracy, 58.3% balanced (chance 33%), 6.7% severe errors ([results](evals/results/live_benchmark_2026-11-30.md)) |
 | Report quality | [`evals/report_rubric.md`](evals/report_rubric.md): 12 checks + 3 must-pass scenarios | ⏳ pending |
 
