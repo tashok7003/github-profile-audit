@@ -88,12 +88,23 @@ def _request(url, token=None, body=None):
         with urllib.request.urlopen(req, timeout=60) as r:
             return json.load(r)
     except urllib.error.HTTPError as e:
-        msg = {401: "GitHub token is invalid or expired",
-               403: "GitHub rate limit hit; set GITHUB_TOKEN or retry later",
-               404: "user not found"}.get(e.code, f"GitHub API error {e.code}")
-        fail(msg)
+        body = ""
+        try:
+            body = e.read().decode("utf-8", "replace")[:500]
+        except Exception:
+            pass
+        if e.code in (403, 429) and (e.headers.get("X-RateLimit-Remaining") == "0" or "rate limit" in body.lower()):
+            fail("GitHub rate limit reached; set GITHUB_TOKEN or retry after the limit resets", "rate_limit")
+        if e.code == 401:
+            fail("GitHub token is invalid or expired", "bad_token")
+        if e.code == 404:
+            fail("user not found", "not_found")
+        if e.code in (403, 407):
+            fail("this environment blocks access to GitHub user data (a network or proxy policy, not "
+                 "a GitHub limit)", "blocked", body)
+        fail(f"GitHub API error {e.code}", "http_error", body)
     except urllib.error.URLError as e:
-        fail(f"could not reach api.github.com ({e.reason})")
+        fail(f"could not reach api.github.com ({e.reason})", "blocked")
 
 
 def fetch_graphql_user(login: str, token: str) -> dict:
@@ -110,8 +121,21 @@ def fetch_graphql_user(login: str, token: str) -> dict:
     return user
 
 
-def fail(msg: str):
-    print(json.dumps({"error": msg}))
+WHERE_IT_WORKS = [
+    "Claude Code on your own computer (terminal or desktop app), with or without GITHUB_TOKEN",
+    "The Claude app (claude.ai / desktop / mobile) with this skill uploaded, code execution on, "
+    "and api.github.com allowed in the code-execution network settings",
+]
+
+
+def fail(msg: str, kind: str = "error", detail: str = ""):
+    out = {"error": msg, "error_type": kind}
+    if kind == "blocked":
+        out["detail"] = detail.strip()[:300]
+        out["works_in"] = WHERE_IT_WORKS
+        out["note"] = ("Cloud sandboxes such as Claude Code on the web only allow GitHub data for the "
+                       "repositories attached to the session. Do not estimate an audit from other sources.")
+    print(json.dumps(out, indent=2))
     sys.exit(1)
 
 

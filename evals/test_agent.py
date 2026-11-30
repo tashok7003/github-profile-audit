@@ -233,6 +233,30 @@ class EdgeCases(unittest.TestCase):
             self.assertTrue(out["legacy_visibility"])
         self.assertFalse(self.full(1)["legacy_visibility"])   # active, correctly predicted profile
 
+    def test_error_types(self):
+        """A blocked network must not be reported as a rate limit (and vice versa)."""
+        import email.message
+        import urllib.error
+
+        def http_error(code, remaining=None, body=b""):
+            h = email.message.Message()
+            if remaining is not None:
+                h["X-RateLimit-Remaining"] = remaining
+            return urllib.error.HTTPError("u", code, "x", h, io.BytesIO(body))
+
+        cases = [(http_error(403, body=b'{"message":"sessions are bound to their configured repositories"}'), "blocked"),
+                 (http_error(403, "0"), "rate_limit"), (http_error(404), "not_found"),
+                 (http_error(401), "bad_token"), (urllib.error.URLError("proxy refused"), "blocked")]
+        for exc, expected in cases:
+            buf = io.StringIO()
+            with mock.patch("urllib.request.urlopen", side_effect=exc), redirect_stdout(buf):
+                with self.assertRaises(SystemExit):
+                    audit._request("https://api.github.com/users/x")
+            out = json.loads(buf.getvalue())
+            self.assertEqual(out["error_type"], expected)
+            if expected == "blocked":
+                self.assertIn("works_in", out)
+
     def test_uncontrollable_signals_flagged(self):
         out = self.full(1)
         for d in out["visibility"]["raising_risk"]:

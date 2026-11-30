@@ -38,7 +38,12 @@ Visibility = followers (interest in the person) + stars (interest in their work)
    - **Full mode** (both models, activity data) needs a GitHub token. The script finds one in `GITHUB_TOKEN`, `GH_TOKEN` or the GitHub CLI (`gh auth token`). A classic token with **no scopes** is enough: github.com/settings/tokens.
    - **No token?** The script falls back automatically to **no-token mode**: a visibility model on 26 profile and repository signals (66.4% test accuracy, vs 68.8% with a token), full repo checks, and no activity trend. Tell the user that a token adds the activity trend and activity-based drivers.
    - Network: read-only calls to `api.github.com` only. In the Claude app, `api.github.com` must be allowed in the code-execution network settings; there is usually no token there, so no-token mode is expected.
-   - On `{"error": ...}`: rate limit → suggest a token or retry later; "user not found" → confirm the spelling; organization/bot → the audit doesn't apply.
+   - On `{"error": ...}`, act on `error_type`:
+     - `rate_limit`: suggest a token, or retrying after the limit resets.
+     - `not_found`: confirm the spelling.
+     - `bad_token`: ask the user to create a new token.
+     - `blocked`: this environment (e.g. Claude Code on the web, a locked-down sandbox) doesn't allow GitHub user data. Say so plainly and list the `works_in` options. **Never** produce an audit from web summaries, memory or guesses: the models need exact inputs.
+     - An organization or bot account: the audit doesn't apply.
 
 2. **Read the JSON:**
    - `visibility.level` and `probabilities`: the verdict.
