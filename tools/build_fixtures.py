@@ -32,8 +32,7 @@ def main():
 
     FIX.mkdir(parents=True, exist_ok=True)
     v3 = engineer(pd.read_csv(a.ml_repo / "dataset/developers_v3.csv"))
-    v2 = engineer(pd.read_csv(a.ml_repo / "dataset/developers_features_engineered.csv"))
-    for name, data in [("visibility_risk_model", v3), ("activity_decline_model", v3), ("visibility_risk_model_v2", v2)]:
+    for name, data in [("visibility_risk_model", v3), ("activity_decline_model", v3), ("visibility_risk_model_no_token", v3)]:
         b = joblib.load(a.ml_repo / "models" / f"{name}.joblib")
         X = data[b["features"]].sample(a.rows, random_state=42)
         P = b["model"].predict_proba(X)

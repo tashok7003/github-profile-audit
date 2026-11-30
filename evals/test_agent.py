@@ -10,7 +10,7 @@ What it checks
   3. Model behaviour   : monotonicity (more original work never raises visibility risk),
                          probabilities are valid, the decline threshold is applied
   4. Edge cases        : empty/new accounts, organisations, URLs and @names as input,
-                         profile-only (no token) mode, output schema
+                         no-token mode, output schema
 """
 import io
 import json
@@ -32,7 +32,7 @@ import gh_data  # noqa: E402
 import scorer  # noqa: E402
 
 MODELS = {n: scorer.load(f"{n}.json") for n in
-          ("visibility_risk_model", "activity_decline_model", "visibility_risk_model_v2")}
+          ("visibility_risk_model", "activity_decline_model", "visibility_risk_model_no_token")}
 
 
 def run_audit(args):
@@ -64,8 +64,8 @@ class ModelParity(unittest.TestCase):
     def test_activity_trend(self):
         self.check("activity_decline_model")
 
-    def test_visibility_profile_only(self):
-        self.check("visibility_risk_model_v2")
+    def test_visibility_no_token(self):
+        self.check("visibility_risk_model_no_token")
 
 
 class FeatureParity(unittest.TestCase):
@@ -80,6 +80,41 @@ class FeatureParity(unittest.TestCase):
                 self.assertAlmostEqual(float(feats[k]), v, places=6, msg=f"{case['user']['login']}: {k}")
             self.assertEqual(scorer.score(MODELS["visibility_risk_model"], feats)[1], case["expected_visibility"])
             self.assertEqual(scorer.score(MODELS["activity_decline_model"], feats)[1], case["expected_trend"])
+
+
+def to_rest(u):
+    """GraphQL test profile -> the (profile, repos) pair GitHub's token-free REST API returns."""
+    profile = {"login": u["login"], "type": "User", "created_at": u["createdAt"], "bio": u.get("bio"),
+               "company": u.get("company"), "location": u.get("location"), "blog": u.get("websiteUrl") or "",
+               "twitter_username": u.get("twitterUsername"), "hireable": u.get("isHireable"),
+               "public_repos": u["allRepos"]["totalCount"], "public_gists": u["gists"]["totalCount"],
+               "followers": u["followers"]["totalCount"], "following": u["following"]["totalCount"]}
+    repos = [{"name": r["name"], "fork": False, "stargazers_count": r["stargazerCount"],
+              "description": r.get("description"), "topics": ["t"] if r["repositoryTopics"]["totalCount"] else [],
+              "license": {"spdx_id": r["licenseInfo"]["spdxId"]} if r.get("licenseInfo") else None,
+              "homepage": r.get("homepageUrl"), "language": (r.get("primaryLanguage") or {}).get("name"),
+              "pushed_at": r["pushedAt"], "created_at": r["createdAt"]} for r in u["ownRepos"]["nodes"]]
+    repos += [{"name": f"fork-{i}", "fork": True, "stargazers_count": 0, "pushed_at": None, "created_at": None}
+              for i in range(u["forkRepos"]["totalCount"])]
+    return profile, repos
+
+
+class NoTokenFeatureParity(unittest.TestCase):
+    """Token-free REST data must give the same no-token features as the GraphQL training data."""
+
+    def test_rest_matches_graphql(self):
+        data = json.loads((FIX / "graphql_users.json").read_text())
+        now = datetime.fromisoformat(data["now"])
+        names = MODELS["visibility_risk_model_no_token"]["features"]
+        for case in data["users"]:
+            u = case["user"]
+            ref = audit.engineer(gh_data.parse_user(u, now))
+            profile, repos = to_rest(u)
+            row = audit.rest_row(profile, now)
+            row.update(audit.rest_repo_features(u["login"], profile, repos, now))
+            got = audit.engineer(row)
+            for k in names:
+                self.assertAlmostEqual(float(got[k]), float(ref[k]), places=6, msg=f"{u['login']}: {k}")
 
 
 class ModelBehaviour(unittest.TestCase):
@@ -157,7 +192,7 @@ class EdgeCases(unittest.TestCase):
             out = run_audit(["--profile-json", str(prof)])
         finally:
             prof.unlink()
-        self.assertTrue(out["mode"].startswith("profile-only"))
+        self.assertTrue(out["mode"].startswith("no-token"))
         self.assertNotIn("activity_trend", out)
         self.assertIn(out["visibility"]["level"], {"High", "Medium", "Low"})
 

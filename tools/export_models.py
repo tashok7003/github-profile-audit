@@ -5,9 +5,9 @@ Usage (developer only; needs the ML project clone with xgboost + joblib installe
 
 Source project: https://github.com/tashok7003/GitHub-Developer-Productivity-Risk-Prediction-using-Behavioral-Analytics
 
-Note: a re-exported model has no "live_benchmark" entry. A new model needs a new live
-benchmark (python evals/live_benchmark.py), whose results are then added to the
-visibility model JSON.
+Live-benchmark results stored in a model file are kept only if the model itself is
+unchanged (same trees). A retrained model needs a new live benchmark
+(python evals/live_benchmark.py).
 """
 import argparse
 import json
@@ -18,7 +18,7 @@ from pathlib import Path
 OUT = Path(__file__).resolve().parents[1] / "plugins/github-profile-audit/skills/github-profile-audit/scripts"
 MODELS = [("visibility_risk_model", "ordinal", "reports/metrics.json"),
           ("activity_decline_model", "binary", "reports/decline/metrics.json"),
-          ("visibility_risk_model_v2", "ordinal", "reports/v2/metrics.json")]
+          ("visibility_risk_model_no_token", "ordinal", "reports/no_token/metrics.json")]
 
 
 def booster_json(clf):
@@ -52,7 +52,13 @@ def main():
             out.update(kind="ordinal", ge1=booster_json(m.ge1_), ge2=booster_json(m.ge2_))
         else:
             out.update(kind="binary_at_risk", threshold=round(float(b["threshold"]), 6), booster=booster_json(m.model))
-        (OUT / f"{name}.json").write_text(json.dumps(out, separators=(",", ":")))
+        path = OUT / f"{name}.json"
+        if path.exists():
+            old = json.loads(path.read_text())
+            trees = lambda d: json.dumps([d.get(k) for k in ("ge1", "ge2", "booster")], sort_keys=True)
+            if old.get("live_benchmark") and trees(old) == trees(out):
+                out["live_benchmark"] = old["live_benchmark"]
+        path.write_text(json.dumps(out, separators=(",", ":")))
         print(f"exported {name} ({b['model_name']}) from commit {commit}")
 
 

@@ -53,7 +53,7 @@ One request → one report:
 | 2 | **Accuracy vs trustworthy advice** | Plain XGBoost (69.6%) · monotonic XGBoost (68.8%) | **Monotonic**, −0.8 points | The more accurate model said "5 new repos *raises* your risk" while advising "publish more". Contradictory advice destroys trust faster than 0.8 points of accuracy. |
 | 3 | **Redefine a failing feature** | Keep the 3-class decline model (82% "accuracy") · redesign | **Redesigned as binary, optimised for recall** | The 82% came from predicting "Active" for everyone; it caught 1–2% of real slowdowns. The redesign catches 63%. The metric now matches the user's need. |
 | 4 | **Zero-install** | Ship the XGBoost model files · export to plain Python | **Plain Python** | In testing, model files broke across XGBoost versions ("input stream corrupted"). Any install step loses users; the export gives identical predictions with no dependencies. |
-| 5 | **Token friction** | Require a GitHub token · graceful fallback | **Fallback to profile-only mode** | The first audit should work with zero setup. The token unlocks the full audit later (progressive onboarding). |
+| 5 | **Token friction** | Require a GitHub token · profile-only fallback · profile + repository fallback | **No-token mode using profile + repository signals** | The first audit should work with zero setup. The first fallback used profile signals only (62.7%), but the repo data was already being downloaded, and adding it reaches **66.4%**, only 2.4 points below the full audit. The token then adds the activity trend (progressive onboarding). |
 | 6 | **Guardrails** | Allow any use · restrict | **Decline candidate screening; no growth hacks** | Protects users from misuse (biased hiring filters) and protects the product's credibility (no follow-for-follow or star-buying advice). |
 | 7 | **Distribution** | Web app · CLI · Claude plugin | **Claude plugin + Claude app skill** | Meet users where they already ask for career help. No hosting, no accounts, no UI to maintain. |
 
@@ -64,7 +64,7 @@ One request → one report:
 | **Quality** (model) | Visibility accuracy, 3 classes | **68.8%** (baseline 41.0%) | ≥ 70% next model version |
 | | Slowdowns caught (activity trend) | **63%** at 27% precision (18% base rate) | ≥ 35% precision at the same recall |
 | **Reliability** | Plugin vs original models | **100%** identical (1,500 rows) | stays 100% (offline tests) |
-| | Offline test suite | **15 / 15** passing | 100% on every release |
+| | Offline test suite | **16 / 16** passing | 100% on every release |
 | **Report quality** | [Report rubric](evals/report_rubric.md) score | not measured yet | ≥ 11 / 12, 0 invented numbers |
 | **Live accuracy** | [Live benchmark](evals/live_benchmark.py) on 150 fresh developers | **59.3%** (baseline 49.3%) ❌ 9.5 points below test | within 5 points of test accuracy (v4) |
 | | Severe errors (High ↔ Low) on fresh developers | **6.7%** ✅ | ≤ 10% |
@@ -109,14 +109,14 @@ On older Claude Code versions, use two steps:
 ```
 Then ask *"Audit the GitHub profile torvalds"*, or run `/github-profile-audit:github-profile-audit <username>`. For several profiles, the bundled **`github-profile-auditor`** subagent runs each audit in its own context.
 
-For the full audit, set a GitHub token (classic, **no scopes**, [create one](https://github.com/settings/tokens)): `export GITHUB_TOKEN=ghp_xxx`, or sign in with `gh auth login`. Without a token it runs in **profile-only mode**.
+For the full audit, set a GitHub token (classic, **no scopes**, [create one](https://github.com/settings/tokens)): `export GITHUB_TOKEN=ghp_xxx`, or sign in with `gh auth login`. Without a token it runs in **no-token mode** (profile + repositories, 66.4% test accuracy; no activity trend).
 
 ### Claude app (claude.ai / desktop)
 1. Download [`dist/github-profile-audit.zip`](dist/github-profile-audit.zip).
 2. In Claude: **Customize → Skills → + → Upload a skill**.
 3. Turn on code execution, and allow `api.github.com` in the code-execution network settings.
 
-The Claude app usually has no GitHub token, so it runs **profile-only mode**. Use Claude Code for the full audit.
+The Claude app usually has no GitHub token, so it runs **no-token mode**. Use Claude Code with a token for the activity trend.
 
 **Requirements:** Python 3.8+, nothing to install.
 
@@ -128,7 +128,7 @@ The Claude app usually has no GitHub token, so it runs **profile-only mode**. Us
 |---|---|---|
 | Visibility risk | Will the developer *and their work* go unnoticed? | **68.8%** accuracy (baseline 41.0%), ROC-AUC 0.853 · **live: 59.3%** on fresh developers (baseline 49.3%) |
 | Activity trend | Is this year's pace below half of last year's? | catches **63%** of slowdowns, 27% precision (base rate 18%) |
-| Profile-only (no token) | Same as visibility, from profile signals only | **63.9%** accuracy (baseline 34.5%) |
+| No-token mode | Same as visibility, from profile + repository signals only | **66.4%** accuracy (baseline 41.0%), ROC-AUC 0.840 |
 
 - **Leak-free:** followers and stars are never inputs; predictions come from 54 activity and profile signals the developer controls.
 - **Monotonic:** more original work can never raise the predicted risk.
@@ -147,8 +147,9 @@ Full methodology: [`methodology.md`](plugins/github-profile-audit/skills/github-
 |---|---|---|
 | Model quality | Held-out test sets in the ML project | ✅ see table above |
 | Model parity | Plugin scorer vs original XGBoost, 1,500 real rows | ✅ identical |
+| No-token parity | Token-free REST data → same features as GraphQL training data, 50 test profiles | ✅ identical |
 | Feature parity | GitHub data → features vs training code, 50 test profiles | ✅ identical |
-| Behaviour and edge cases | Monotonicity, thresholds, empty accounts, organizations, URLs, no-token mode | ✅ 15 / 15 |
+| Behaviour and edge cases | Monotonicity, thresholds, empty accounts, organizations, URLs, no-token mode | ✅ 16 / 16 |
 | Live accuracy | [`evals/live_benchmark.py`](evals/live_benchmark.py) on 150 fresh random developers | ✅ measured: **59.3%** accuracy, 58.3% balanced (chance 33%), 6.7% severe errors ([results](evals/results/live_benchmark_2026-11-30.md)) |
 | Report quality | [`evals/report_rubric.md`](evals/report_rubric.md): 12 checks + 3 must-pass scenarios | ⏳ pending |
 

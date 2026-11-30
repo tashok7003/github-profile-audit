@@ -83,15 +83,19 @@ def main():
         users = sample(token, a.per_stratum, exclude, a.seed)
 
     model = scorer.load("visibility_risk_model.json")
+    no_token = scorer.load("visibility_risk_model_no_token.json")   # same features, minus token-only ones
     rows, errors, t0 = [], 0, time.time()
     for i, login in enumerate(users, 1):
         try:
             u = _fetch(login, token)
             row = gh_data.parse_user(u)
-            probs, label, _ = scorer.score(model, audit.engineer(row))
+            feats = audit.engineer(row)
+            probs, label, _ = scorer.score(model, feats)
+            label_nt = scorer.score(no_token, feats)[1]
             rows.append({"login": login, "stratum": users[login], "followers": row["followers"],
                          "total_stars": row["total_stars"], "actual": audit.band(row["followers"], row["total_stars"]),
-                         "predicted": label, "probabilities": {k: round(v, 3) for k, v in probs.items()},
+                         "predicted": label, "predicted_no_token": label_nt,
+                         "probabilities": {k: round(v, 3) for k, v in probs.items()},
                          "contributions_1y": row["contributions_1y"]})
         except Exception as e:                                   # deleted/renamed/org accounts
             errors += 1
@@ -99,7 +103,7 @@ def main():
         if i % 25 == 0:
             print(f"  scored {i}/{len(users)}", flush=True)
 
-    report(rows, errors, time.time() - t0, model, a)
+    report(rows, errors, time.time() - t0, model, a, no_token)
 
 
 def _fetch(login, token):
@@ -120,7 +124,7 @@ def _fetch(login, token):
     return user
 
 
-def report(rows, errors, secs, model, a):
+def report(rows, errors, secs, model, a, no_token=None):
     n = len(rows)
     if not n:
         sys.exit("No developers could be scored.")
@@ -132,6 +136,7 @@ def report(rows, errors, secs, model, a):
     balanced = sum(per_class[b] for b in present) / len(present)
     far_off = (cm[("High", "Low")] + cm[("Low", "High")]) / n
     majority = max(Counter(r["actual"] for r in rows).values()) / n
+    acc_nt = sum(r["actual"] == r.get("predicted_no_token") for r in rows) / n if no_token else None
     out_dir = HERE / "results"
     out_dir.mkdir(parents=True, exist_ok=True)
     stamp = date.today().isoformat()
@@ -148,6 +153,7 @@ def report(rows, errors, secs, model, a):
         f"| Balanced accuracy (mean per-class recall) | **{balanced:.1%}** |",
         f"| Majority-class baseline on this sample | {majority:.1%} |",
         f"| Severe errors (High predicted Low, or Low predicted High) | {far_off:.1%} |",
+        *([f"| No-token mode accuracy (profile + repositories only) | **{acc_nt:.1%}** |"] if no_token else []),
         "",
         "**Confusion matrix** (rows = actual band, columns = predicted)",
         "",
@@ -159,7 +165,7 @@ def report(rows, errors, secs, model, a):
     ]
     (out_dir / f"live_benchmark_{stamp}.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     (out_dir / f"live_benchmark_{stamp}.json").write_text(json.dumps(
-        {"date": stamp, "accuracy": acc, "balanced_accuracy": balanced, "majority_baseline": majority,
+        {"date": stamp, "accuracy": acc, "no_token_accuracy": acc_nt, "balanced_accuracy": balanced, "majority_baseline": majority,
          "severe_error_rate": far_off, "n": n, "skipped": errors,
          "rows": [{k: v for k, v in r.items() if k != "login"} for r in rows]}, indent=1), encoding="utf-8")
     print("\n".join(lines))

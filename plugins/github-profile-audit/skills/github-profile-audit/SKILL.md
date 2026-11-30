@@ -36,8 +36,8 @@ Visibility = followers (interest in the person) + stars (interest in their work)
    - If `${CLAUDE_SKILL_DIR}` is not substituted in your environment (e.g. the Claude app), run `python3 scripts/audit.py <username>` from this skill's folder. On Windows use `python` if `python3` is not found.
    - In Claude Code the username may arrive as the command argument: $ARGUMENTS
    - **Full mode** (both models, activity data) needs a GitHub token. The script finds one in `GITHUB_TOKEN`, `GH_TOKEN` or the GitHub CLI (`gh auth token`). A classic token with **no scopes** is enough: github.com/settings/tokens.
-   - **No token?** The script falls back automatically to **profile-only mode**: a profile-only visibility model (63.9% accuracy), repo checks, and no activity trend. Tell the user that adding a token unlocks the full audit.
-   - Network: read-only calls to `api.github.com` only. In the Claude app, `api.github.com` must be allowed in the code-execution network settings; there is usually no token there, so profile-only mode is expected.
+   - **No token?** The script falls back automatically to **no-token mode**: a visibility model on 26 profile and repository signals (66.4% test accuracy, vs 68.8% with a token), full repo checks, and no activity trend. Tell the user that a token adds the activity trend and activity-based drivers.
+   - Network: read-only calls to `api.github.com` only. In the Claude app, `api.github.com` must be allowed in the code-execution network settings; there is usually no token there, so no-token mode is expected.
    - On `{"error": ...}`: rate limit → suggest a token or retry later; "user not found" → confirm the spelling; organization/bot → the audit doesn't apply.
 
 2. **Read the JSON:**
@@ -86,7 +86,7 @@ Visibility = followers (interest in the person) + stars (interest in their work)
    _Models trained on 20,934 GitHub developers. Visibility: 69% on its test set, 59% on fresh random
    developers (3 classes). Activity trend: catches 63% of slowdowns. Associations, not guarantees._
    ```
-   In profile-only mode, drop the Activity trend section and add one line saying a token unlocks it.
+   In no-token mode, drop the Activity trend section and add one line saying a token unlocks it.
 
 6. **Offer one follow-up:** write a profile README (template in the playbook), or re-run the audit after the changes to show the new score.
 
@@ -100,6 +100,6 @@ Visibility = followers (interest in the person) + stars (interest in their work)
 - `scripts/audit.py`: fetches the data, builds features, scores, runs repo checks (stdlib only)
 - `scripts/scorer.py`: dependency-free evaluator for the exported models (matches XGBoost exactly)
 - `scripts/gh_data.py`: GraphQL query and parser, identical to the training data pipeline
-- `scripts/*.json`: model files (visibility v3, activity trend, profile-only fallback)
+- `scripts/*.json`: model files (visibility, activity trend, no-token visibility)
 - `reference/fix-playbook.md`: action library mapped to each signal
 - `reference/methodology.md`: data, targets, features, evaluation, limitations

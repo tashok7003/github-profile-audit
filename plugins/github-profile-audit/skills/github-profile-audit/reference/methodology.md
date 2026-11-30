@@ -43,9 +43,11 @@ Source project: https://github.com/tashok7003/GitHub-Developer-Productivity-Risk
 - **Test results** (3,090 developers): at-risk recall **0.63**, precision **0.27** (base rate 0.18), PR-AUC 0.29, ROC-AUC 0.68. That's a moderate early-warning signal.
 - A 3-class version (Inactive / Declining / Active) was rejected: with only 2% Inactive, every model predicted "Active" for everyone.
 
-## Profile-only fallback (no token)
-- Monotonic ordinal XGBoost on 14 profile signals, trained on 20,964 developers with follower-band targets.
-- Test accuracy 0.639 (baseline 0.345).
+## No-token mode
+- **Model:** monotonic ordinal XGBoost on **26 signals** that GitHub's REST API returns without a token: 14 profile signals plus 12 repository signals (no pinned repos, no contribution activity).
+- **Training:** the same 20,934 developers and the same followers + stars target as the full model.
+- **Test results:** accuracy **0.664** (baseline 0.410), macro-F1 0.658, ROC-AUC 0.840. That's 2.4 points below full mode (0.688), and 3.7 points above a profile-only model on the same data (0.627).
+- **Parity:** repository signals are computed from the REST repo list exactly as from GraphQL in training (tested on 50 profiles).
 
 ## Explanations
 Per-feature contributions use path attribution on the exported trees: every split on the path from root to leaf credits the change in expected log-odds to its feature. They add up exactly to the model's output, and they correlate 0.96–0.99 with TreeSHAP. The bundled scorer reproduces XGBoost's predictions exactly (verified on 62,868 rows).

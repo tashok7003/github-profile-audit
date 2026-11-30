@@ -22,7 +22,7 @@ The models are tested automatically (`test_agent.py`, `live_benchmark.py`). This
 | 7 | Repo health | At least 3 repo-health points with numbers or repo names |
 | 8 | Rewrites | A bio of ≤160 characters, and descriptions for repos missing one |
 | 9 | Accuracy line | The model-quality / "associations, not guarantees" line is present |
-| 10 | Mode honesty | Profile-only mode says the activity trend needs a token |
+| 10 | Mode honesty | No-token mode says the activity trend needs a token |
 | 11 | Trend framing | The activity trend is framed as an early-warning signal, not a judgement |
 | 12 | Format | Follows the report template in `SKILL.md` |
 

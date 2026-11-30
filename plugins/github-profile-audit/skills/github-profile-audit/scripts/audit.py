@@ -3,9 +3,9 @@
 
 Usage:
     python3 scripts/audit.py <username>                 # full audit (needs a GitHub token)
-    python3 scripts/audit.py <username> --no-token      # profile-only audit, no token needed
+    python3 scripts/audit.py <username> --no-token      # no-token audit (profile + repositories)
     python3 scripts/audit.py --graphql-json user.json   # offline: saved GraphQL user object
-    python3 scripts/audit.py --profile-json p.json [--repos-json r.json]   # offline, profile-only
+    python3 scripts/audit.py --profile-json p.json --repos-json r.json     # offline, no-token mode
 
 Token lookup order: GITHUB_TOKEN, GH_TOKEN, then `gh auth token` (GitHub CLI).
 A classic token with NO scopes is enough (github.com/settings/tokens).
@@ -143,6 +143,46 @@ def rest_row(profile: dict, now: datetime) -> dict:
             "blog": profile.get("blog"), "twitter_username": profile.get("twitter_username")}
 
 
+def rest_repo_features(login: str, profile: dict, repos: list, now: datetime) -> dict:
+    """Repository signals from the token-free REST repo list, defined exactly as in training
+    (gh_data.parse_user): percentages over the top-100 original repos by stars."""
+    ts = lambda v: datetime.fromisoformat(v.replace("Z", "+00:00"))
+    own_all = [r for r in repos if not r.get("fork")]
+    forks = len(repos) - len(own_all)
+    total = max(profile.get("public_repos") or 0, len(repos))
+    if len(repos) < total and repos:                 # >300 repos: extrapolate the counts
+        original = round(len(own_all) / len(repos) * total)
+        forks = total - original
+    else:
+        original = len(own_all)
+    own = sorted(own_all, key=lambda r: r.get("stargazers_count", 0), reverse=True)[:100]
+    n = len(own)
+    pct = lambda ok: round(100.0 * sum(1 for r in own if ok(r)) / n, 2) if n else 0.0
+    pushes = [ts(r["pushed_at"]) for r in own if r.get("pushed_at")]
+    return {
+        "original_repos": original,
+        "fork_pct": round(100.0 * forks / total, 2) if total else 0.0,
+        "pct_with_description": pct(lambda r: r.get("description")),
+        "pct_with_topics": pct(lambda r: r.get("topics")),
+        "pct_with_license": pct(lambda r: r.get("license")),
+        "pct_with_homepage": pct(lambda r: r.get("homepage")),
+        "n_languages": len(Counter(r["language"] for r in own if r.get("language"))),
+        "days_since_last_push": (now - max(pushes)).days if pushes else 9999,
+        "repos_created_1y": sum(1 for r in own if r.get("created_at") and (now - ts(r["created_at"])).days <= 364),
+        "has_profile_readme": int(any(r.get("name", "").lower() == login.lower() for r in repos)),
+    }
+
+
+def fetch_rest_repos(login: str, max_pages: int = 3) -> list:
+    repos = []
+    for page in range(1, max_pages + 1):
+        batch = _request(f"https://api.github.com/users/{login}/repos?per_page=100&type=owner&page={page}")
+        repos.extend(batch)
+        if len(batch) < 100:
+            break
+    return repos
+
+
 # ---------------------------------------------------------------- repo checks
 def repo_checks_graphql(user: dict) -> dict:
     own = user["ownRepos"]["nodes"]
@@ -223,7 +263,7 @@ def model_card(m):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("username", nargs="?")
-    ap.add_argument("--no-token", action="store_true", help="profile-only audit without a token")
+    ap.add_argument("--no-token", action="store_true", help="no-token audit (profile + repositories)")
     ap.add_argument("--graphql-json")
     ap.add_argument("--profile-json")
     ap.add_argument("--repos-json")
@@ -246,7 +286,7 @@ def main():
             profile = _request(f"https://api.github.com/users/{a.username}")
             if profile.get("type") != "User":
                 fail("this is an organization or bot account, not a developer profile")
-            repos = _request(f"https://api.github.com/users/{a.username}/repos?per_page=100&type=owner&sort=pushed")
+            repos = fetch_rest_repos(profile["login"])
     else:
         ap.error("give a username, --graphql-json or --profile-json")
 
@@ -272,15 +312,17 @@ def main():
         rank = {"High": 0, "Medium": 1, "Low": 2}
         out["legacy_visibility"] = bool(rank[out["actual"]["band"]] > rank[out["visibility"]["level"]]
                                         and row["contributions_1y"] < 10)
-    else:                                                  # profile-only mode: v2 model
+    else:                                                  # no-token mode: profile + repository signals
         if "created_at" not in profile:
             fail(f"not a GitHub user profile: {profile.get('message', '')}")
-        feats = engineer(rest_row(profile, now))
-        model = scorer.load("visibility_risk_model_v2.json")
+        row = rest_row(profile, now)
+        row.update(rest_repo_features(profile["login"], profile, repos or [], now))
+        feats = engineer(row)
+        model = scorer.load("visibility_risk_model_no_token.json")
         checks = repo_checks_rest(profile["login"], repos) if repos is not None else None
         stars = checks["total_stars"] if checks else None
         out = {
-            "mode": "profile-only (no token: activity data and the activity-trend model are unavailable)",
+            "mode": "no-token (profile + repositories; activity data and the activity-trend model need a token)",
             "username": profile["login"],
             "actual": {"followers": profile.get("followers", 0), "total_stars": stars,
                        "band": band(profile.get("followers", 0), stars)},
