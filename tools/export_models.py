@@ -4,6 +4,10 @@ Usage (developer only; needs the ML project clone with xgboost + joblib installe
     python tools/export_models.py --ml-repo ../GitHub-Developer-Productivity-Risk-Prediction-using-Behavioral-Analytics
 
 Source project: https://github.com/tashok7003/GitHub-Developer-Productivity-Risk-Prediction-using-Behavioral-Analytics
+
+Note: a re-exported model has no "live_benchmark" entry. A new model needs a new live
+benchmark (python evals/live_benchmark.py), whose results are then added to the
+visibility model JSON.
 """
 import argparse
 import json

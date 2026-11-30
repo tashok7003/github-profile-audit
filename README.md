@@ -64,9 +64,10 @@ One request → one report:
 | **Quality** (model) | Visibility accuracy, 3 classes | **68.8%** (baseline 41.0%) | ≥ 70% next model version |
 | | Slowdowns caught (activity trend) | **63%** at 27% precision (18% base rate) | ≥ 35% precision at the same recall |
 | **Reliability** | Plugin vs original models | **100%** identical (1,500 rows) | stays 100% (offline tests) |
-| | Offline test suite | **14 / 14** passing | 100% on every release |
+| | Offline test suite | **15 / 15** passing | 100% on every release |
 | **Report quality** | [Report rubric](evals/report_rubric.md) score | not measured yet | ≥ 11 / 12, 0 invented numbers |
-| **Live accuracy** | [Live benchmark](evals/live_benchmark.py) on fresh developers | not measured yet | within 5 points of test accuracy |
+| **Live accuracy** | [Live benchmark](evals/live_benchmark.py) on 150 fresh developers | **59.3%** (baseline 49.3%) ❌ 9.5 points below test | within 5 points of test accuracy (v4) |
+| | Severe errors (High ↔ Low) on fresh developers | **6.7%** ✅ | ≤ 10% |
 | **Outcome** (north star) | Users whose risk level improves on a re-audit after fixes | not measured yet | ≥ 50% of returning users |
 | **Adoption** | Installs · re-audits per user | launch pending | first 100 installs |
 
@@ -74,7 +75,22 @@ One request → one report:
 
 | Now | Next | Later |
 |---|---|---|
-| Run the live benchmark and the report rubric | Re-audit comparison ("you moved from High 77% → Medium 52%") | Monthly activity signals to catch slowdowns earlier |
+| Run the report-quality rubric | **v4: retrain with random GitHub users** to close the 9.5-point live gap | Monthly activity signals to catch slowdowns earlier |
+| ✅ Flag "legacy visibility" (popular but dormant) in reports | Re-audit comparison ("you moved from High 77% → Medium 52%") | Role-specific profiles (data analyst vs backend vs ML) |
+| Publish on Claude Code marketplaces and Agensi | One-click fixes (licenses, topics, descriptions) through the GitHub API, with user approval | Benchmarks by country and experience level |
+| Collect first user feedback | Batch mode for coaches (a class of students) | |
+
+## 7. What the live test taught us
+
+Testing on **150 developers the model had never seen** gave **59.3%** accuracy, compared with 68.8% on the test set. Two lessons:
+1. **The sample matters.** Training data came from contributors to big open-source projects, who are more active than typical GitHub users. The model is most reliable for the people it learned from. *Action:* v4 adds random users to training.
+2. **"Legacy visibility" is a blind spot.** 4 of the 10 biggest misses had **zero contributions last year** but popular older work. The model reads *current* behaviour, so it rates them as at risk. *Action:* the audit now flags this case (`legacy_visibility`), so the report explains it instead of contradicting the user's reality.
+
+Big mistakes are still rare: only **6.7%** of profiles were rated at the opposite extreme.
+
+---|---|---|
+| Run the report-quality rubric | **v4: retrain with random GitHub users** to close the 9.5-point live gap | |
+| ✅ Flag "legacy visibility" (popular but dormant) in reports | Re-audit comparison ("you moved from High 77% → Medium 52%") | Monthly activity signals to catch slowdowns earlier |
 | Publish on Claude Code marketplaces and Agensi | One-click fixes (licenses, topics, descriptions) through the GitHub API, with user approval | Role-specific profiles (data analyst vs backend vs ML) |
 | Collect first user feedback | Batch mode for coaches (a class of students) | Benchmarks by country and experience level |
 
@@ -110,7 +126,7 @@ The Claude app usually has no GitHub token, so it runs **profile-only mode**. Us
 
 | Model | Question | Held-out test result |
 |---|---|---|
-| Visibility risk | Will the developer *and their work* go unnoticed? | **68.8%** accuracy (baseline 41.0%), ROC-AUC 0.853 |
+| Visibility risk | Will the developer *and their work* go unnoticed? | **68.8%** accuracy (baseline 41.0%), ROC-AUC 0.853 · **live: 59.3%** on fresh developers (baseline 49.3%) |
 | Activity trend | Is this year's pace below half of last year's? | catches **63%** of slowdowns, 27% precision (base rate 18%) |
 | Profile-only (no token) | Same as visibility, from profile signals only | **63.9%** accuracy (baseline 34.5%) |
 
@@ -132,8 +148,8 @@ Full methodology: [`methodology.md`](plugins/github-profile-audit/skills/github-
 | Model quality | Held-out test sets in the ML project | ✅ see table above |
 | Model parity | Plugin scorer vs original XGBoost, 1,500 real rows | ✅ identical |
 | Feature parity | GitHub data → features vs training code, 50 test profiles | ✅ identical |
-| Behaviour and edge cases | Monotonicity, thresholds, empty accounts, organizations, URLs, no-token mode | ✅ 14 / 14 |
-| Live accuracy | [`evals/live_benchmark.py`](evals/live_benchmark.py) on fresh developers | ⏳ pending |
+| Behaviour and edge cases | Monotonicity, thresholds, empty accounts, organizations, URLs, no-token mode | ✅ 15 / 15 |
+| Live accuracy | [`evals/live_benchmark.py`](evals/live_benchmark.py) on 150 fresh random developers | ✅ measured: **59.3%** accuracy, 58.3% balanced (chance 33%), 6.7% severe errors ([results](evals/results/live_benchmark_2026-11-30.md)) |
 | Report quality | [`evals/report_rubric.md`](evals/report_rubric.md): 12 checks + 3 must-pass scenarios | ⏳ pending |
 
 ```bash

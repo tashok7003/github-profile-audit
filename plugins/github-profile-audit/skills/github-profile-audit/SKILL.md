@@ -11,7 +11,7 @@ Two trained models, running locally with **plain Python, no installs**:
 
 | Model | Question | Quality (held-out test set) |
 |---|---|---|
-| **Visibility risk** (High / Medium / Low) | Will this developer *and their work* go unnoticed? | 68.8% accuracy on 3 classes (41% baseline), ROC-AUC 0.85 |
+| **Visibility risk** (High / Medium / Low) | Will this developer *and their work* go unnoticed? | 68.8% on its test set (41% baseline); **59.3% on 150 fresh random developers** (49% baseline), with only 6.7% severe High↔Low errors |
 | **Activity trend** (At risk / Active) | Is this year's contribution pace falling below half of last year's? | Catches 63% of slowdowns; 27% of its flags are correct (18% base rate) |
 
 Visibility = followers (interest in the person) + stars (interest in their work). Neither is a model input: predictions come only from activity and profile signals, so the drivers point to things the developer can change.
@@ -47,12 +47,13 @@ Visibility = followers (interest in the person) + stars (interest in their work)
    - `activity_trend` (full mode): slowdown risk with its own drivers.
    - `activity`: commits, PRs, reviews, active days for the last year.
    - `repo_checks`: forks %, stars, pinned repos, profile README, and **named repos** missing descriptions, licenses, topics or demo links.
+   - `legacy_visibility` (full mode): `true` when the person is more visible than predicted but made fewer than 10 contributions in the last year. Explain it as visibility earned by past work that is at risk while the account is dormant.
    - `profile_fields`: bio, company, location, website, X/Twitter.
 
 3. **Interpret predicted vs actual band:**
    - Same band: the signals explain their reach. Fix the signals.
    - Predicted *better* than actual (e.g. predicted Medium, actual High): strong profile, weak discovery. Prioritise distribution: share projects, contribute PRs to popular repos, link GitHub from LinkedIn and the resume.
-   - Predicted *worse* than actual: the reach comes from outside GitHub (employer, content, talks), and the profile under-sells them. Prioritise presentation.
+   - Predicted *worse* than actual: the reach comes from outside GitHub (employer, content, talks), or from **past work**. If `activity.contributions_1y` is near 0, call it *legacy visibility*: earned by older projects, at risk while the account is dormant. Prioritise presentation and a fresh, visible contribution. (In the live benchmark, 4 of the 10 biggest misses were exactly this case.)
 
 4. **Build the fix plan** using `reference/fix-playbook.md`:
    - Start from **controllable** `raising_risk` drivers, then `repo_checks` gaps, then empty `profile_fields`.
@@ -82,15 +83,15 @@ Visibility = followers (interest in the person) + stars (interest in their work)
    ### Rewrites
    <new bio (≤160 chars); descriptions for up to 3 named repos missing one>
 
-   _Models trained on 20,934 GitHub developers. Visibility: 69% accuracy (3 classes). Activity trend:
-   catches 63% of slowdowns. Associations, not guarantees._
+   _Models trained on 20,934 GitHub developers. Visibility: 69% on its test set, 59% on fresh random
+   developers (3 classes). Activity trend: catches 63% of slowdowns. Associations, not guarantees._
    ```
    In profile-only mode, drop the Activity trend section and add one line saying a token unlocks it.
 
 6. **Offer one follow-up:** write a profile README (template in the playbook), or re-run the audit after the changes to show the new score.
 
 ## Honesty rules
-- Always show the model-quality line. Never present a score as certain.
+- Always show the model-quality line, including the **live** accuracy (59%): that's what a new user should expect. Never present a score as certain.
 - Say plainly that followers and stars are not inputs, and that the models read public signals, not skill.
 - Present the activity trend as an early-warning signal of moderate strength, never as a verdict about someone's work ethic.
 - Private work is invisible to the models. If `private_contribs` are high, say that their real activity is likely higher than it looks.

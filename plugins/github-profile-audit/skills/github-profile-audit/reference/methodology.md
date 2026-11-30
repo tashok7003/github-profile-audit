@@ -18,6 +18,23 @@ Source project: https://github.com/tashok7003/GitHub-Developer-Productivity-Risk
   - Per-class F1: High 0.74, Medium 0.54, Low 0.77.
   - Plain XGBoost scored 0.696 but produced contradictory explanations, so it was kept as a benchmark only.
 
+### Live benchmark on fresh developers (30 Nov 2026)
+- **Sample:** 150 random GitHub users the model has never seen: 50 each with 0–19, 20–99 and 100+ followers, random account-creation dates 2010–2025, all training users excluded.
+
+| Metric | Result |
+|---|---|
+| Accuracy (3 classes) | **59.3%** (majority baseline on this sample 49.3%) |
+| Balanced accuracy | **58.3%** (chance 33.3%) |
+| Per-class recall | High 55% · Medium 58% · Low 62% |
+| Severe errors (High ↔ Low) | **6.7%** |
+
+- **Gap vs test set:** −9.5 points. The training data came from contributors to large open-source projects, who are more active than the average GitHub user.
+- **Biggest misses** (actually Low risk, predicted High; 10 cases):
+  - 4 had **zero contributions in the last year** despite past popularity ("legacy visibility");
+  - most others combined high reach with little public activity.
+- Stars are deliberately not an input, so visibility that comes from one old or viral repo can't be predicted from current activity.
+- **Next:** retrain with a sample that includes random GitHub users, and re-run this benchmark.
+
 ## Activity trend (decline risk)
 - **Eligible:** 15,450 developers with 10+ contributions in the previous year.
 - **Target:** at risk = this year's contributions are below 50% of last year's (17.9%).

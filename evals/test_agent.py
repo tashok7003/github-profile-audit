@@ -179,6 +179,25 @@ class EdgeCases(unittest.TestCase):
                 run_audit([raw])
         self.assertEqual(set(seen), {"tashok7003"})
 
+    def test_legacy_visibility_flag(self):
+        u = json.loads(json.dumps(self.data["users"][1]["user"]))
+        u["followers"]["totalCount"] = 900                    # very visible ...
+        for w in ("last90d", "last1y"):                       # ... but dormant this year
+            c = u[w]
+            c.update(totalCommitContributions=0, totalPullRequestContributions=0, totalIssueContributions=0,
+                     totalPullRequestReviewContributions=0, totalRepositoriesWithContributedCommits=0)
+            c["contributionCalendar"] = {"totalContributions": 0, "weeks": []}
+        p = FIX / "_legacy.json"
+        p.write_text(json.dumps(u))
+        try:
+            out = run_audit(["--graphql-json", str(p)])
+        finally:
+            p.unlink()
+        self.assertEqual(out["actual"]["band"], "Low")
+        if out["visibility"]["level"] != "Low":
+            self.assertTrue(out["legacy_visibility"])
+        self.assertFalse(self.full(1)["legacy_visibility"])   # active, correctly predicted profile
+
     def test_uncontrollable_signals_flagged(self):
         out = self.full(1)
         for d in out["visibility"]["raising_risk"]:

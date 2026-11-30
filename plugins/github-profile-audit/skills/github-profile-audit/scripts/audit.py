@@ -210,9 +210,14 @@ def model_card(m):
         return {"model": m["model_name"], "trained_on": f"{m['train_rows']:,} developers",
                 "at_risk_recall": t["test_recall_at_risk"], "at_risk_precision": t["test_precision_at_risk"],
                 "base_rate": t["at_risk_rate"], "roc_auc": t["test_roc_auc"]}
-    return {"model": m["model_name"], "trained_on": f"{m['train_rows']:,} developers",
+    card = {"model": m["model_name"], "trained_on": f"{m['train_rows']:,} developers",
             "test_accuracy": t["test_accuracy"], "baseline_accuracy": m["baseline_accuracy"],
             "roc_auc": t["test_roc_auc_ovr"], "target": m["target"]}
+    if m.get("live_benchmark"):
+        lb = m["live_benchmark"]
+        card["live_accuracy_fresh_developers"] = lb["accuracy"]
+        card["live_baseline"] = lb["majority_baseline"]
+    return card
 
 
 def main():
@@ -264,6 +269,9 @@ def main():
                                "twitter": user.get("twitterUsername"), "hireable": user.get("isHireable")},
             "repo_checks": repo_checks_graphql(user),
         }
+        rank = {"High": 0, "Medium": 1, "Low": 2}
+        out["legacy_visibility"] = bool(rank[out["actual"]["band"]] > rank[out["visibility"]["level"]]
+                                        and row["contributions_1y"] < 10)
     else:                                                  # profile-only mode: v2 model
         if "created_at" not in profile:
             fail(f"not a GitHub user profile: {profile.get('message', '')}")
