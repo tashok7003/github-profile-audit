@@ -1,0 +1,13 @@
+{
+  "name": "github-profile-audit",
+  "version": "1.0.0",
+  "description": "Audit any GitHub profile with ML models trained on 20,934 real developers: visibility risk, activity trend, repo health and a ranked, evidence-based fix plan.",
+  "author": {
+    "name": "Ashok T",
+    "url": "https://github.com/tashok7003"
+  },
+  "homepage": "https://github.com/tashok7003/github-profile-audit",
+  "repository": "https://github.com/tashok7003/github-profile-audit",
+  "license": "MIT",
+  "keywords": ["github", "profile", "audit", "portfolio", "career", "machine-learning", "xgboost", "developer"]
+}

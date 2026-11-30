@@ -1,0 +1,15 @@
+{
+  "name": "github-profile-audit",
+  "description": "ML-powered GitHub profile audit for Claude: visibility risk, activity trend and a ranked fix plan",
+  "owner": {
+    "name": "Ashok T",
+    "url": "https://github.com/tashok7003"
+  },
+  "plugins": [
+    {
+      "name": "github-profile-audit",
+      "source": "./plugins/github-profile-audit",
+      "description": "Audit any GitHub profile with models trained on 20,934 real developers: visibility risk, activity trend, repo health and a ranked fix plan"
+    }
+  ]
+}

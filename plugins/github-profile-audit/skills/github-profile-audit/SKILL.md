@@ -1,0 +1,104 @@
+---
+name: github-profile-audit
+description: "Audit a GitHub profile with ML models trained on 20,934 developers: visibility risk, activity trend, and a ranked fix plan. Use to review or improve a GitHub profile."
+license: MIT
+allowed-tools: Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/audit.py *), Bash(python ${CLAUDE_SKILL_DIR}/scripts/audit.py *)
+---
+
+# GitHub Profile Visibility Audit
+
+Two trained models, running locally with **plain Python, no installs**:
+
+| Model | Question | Quality (held-out test set) |
+|---|---|---|
+| **Visibility risk** (High / Medium / Low) | Will this developer *and their work* go unnoticed? | 68.8% accuracy on 3 classes (41% baseline), ROC-AUC 0.85 |
+| **Activity trend** (At risk / Active) | Is this year's contribution pace falling below half of last year's? | Catches 63% of slowdowns; 27% of its flags are correct (18% base rate) |
+
+Visibility = followers (interest in the person) + stars (interest in their work). Neither is a model input: predictions come only from activity and profile signals, so the drivers point to things the developer can change.
+
+## When to use
+- "Review / audit / roast my GitHub profile", "is my GitHub good enough for job applications?"
+- "Why does nobody follow or star my work?", "make my GitHub recruiter-ready"
+- Checking a profile before an interview, or tracking improvement after changes
+
+**Do not** use this to screen, rank or reject *other people* for hiring. The models measure visibility signals, not skill or productivity. If asked to, explain this and decline that use.
+
+## Inputs
+- A GitHub **username** (a profile URL or `@name` also works).
+- Optional: the user's goal (job hunting, freelancing, open-source reputation) and target role. Ask once if it isn't clear, because it changes the priorities.
+
+## Steps
+
+1. **Run the audit** (Python 3.8+, no installs):
+   ```bash
+   python3 ${CLAUDE_SKILL_DIR}/scripts/audit.py <username>
+   ```
+   - If `${CLAUDE_SKILL_DIR}` is not substituted in your environment (e.g. the Claude app), run `python3 scripts/audit.py <username>` from this skill's folder. On Windows use `python` if `python3` is not found.
+   - In Claude Code the username may arrive as the command argument: $ARGUMENTS
+   - **Full mode** (both models, activity data) needs a GitHub token. The script finds one in `GITHUB_TOKEN`, `GH_TOKEN` or the GitHub CLI (`gh auth token`). A classic token with **no scopes** is enough: github.com/settings/tokens.
+   - **No token?** The script falls back automatically to **profile-only mode**: a profile-only visibility model (63.9% accuracy), repo checks, and no activity trend. Tell the user that adding a token unlocks the full audit.
+   - Network: read-only calls to `api.github.com` only. In the Claude app, `api.github.com` must be allowed in the code-execution network settings; there is usually no token there, so profile-only mode is expected.
+   - On `{"error": ...}`: rate limit → suggest a token or retry later; "user not found" → confirm the spelling; organization/bot → the audit doesn't apply.
+
+2. **Read the JSON:**
+   - `visibility.level` and `probabilities`: the verdict.
+   - `visibility.raising_risk` / `lowering_risk`: the model's drivers, with values. `controllable: false` means context only (e.g. account age); never give advice on those.
+   - `actual.band`: where the person really is today (from real followers and stars).
+   - `activity_trend` (full mode): slowdown risk with its own drivers.
+   - `activity`: commits, PRs, reviews, active days for the last year.
+   - `repo_checks`: forks %, stars, pinned repos, profile README, and **named repos** missing descriptions, licenses, topics or demo links.
+   - `profile_fields`: bio, company, location, website, X/Twitter.
+
+3. **Interpret predicted vs actual band:**
+   - Same band: the signals explain their reach. Fix the signals.
+   - Predicted *better* than actual (e.g. predicted Medium, actual High): strong profile, weak discovery. Prioritise distribution: share projects, contribute PRs to popular repos, link GitHub from LinkedIn and the resume.
+   - Predicted *worse* than actual: the reach comes from outside GitHub (employer, content, talks), and the profile under-sells them. Prioritise presentation.
+
+4. **Build the fix plan** using `reference/fix-playbook.md`:
+   - Start from **controllable** `raising_risk` drivers, then `repo_checks` gaps, then empty `profile_fields`.
+   - **Max 7 actions**, ranked by impact ÷ effort. Each action must cite concrete evidence, naming repos where possible ("`sales-dashboard` and `sql-practice` have no license").
+   - Never suggest fake activity, follow-for-follow, buying stars, commit bots, or padding with forks.
+
+5. **Respond in this format:**
+   ```
+   ## GitHub Visibility Audit: @username
+   **Visibility risk: HIGH** (High 80% · Medium 16% · Low 4%)
+   Actual today: 3 followers · 4 stars (High band)
+
+   ### What's driving it
+   - ⬆️ Raising risk: <label>: <value> ... (controllable ones first)
+   - ⬇️ Working for you: <label>: <value> ...
+
+   ### Activity trend: ACTIVE / AT RISK (<p>% chance of slowing down)
+   <1-2 lines: last year's active days, PRs, reviews, and what the trend drivers say>
+
+   ### Repo health
+   <3-5 bullets with numbers and repo names>
+
+   ### Fix plan (ranked)
+   | # | Action | Evidence | Effort |
+   |---|--------|----------|--------|
+
+   ### Rewrites
+   <new bio (≤160 chars); descriptions for up to 3 named repos missing one>
+
+   _Models trained on 20,934 GitHub developers. Visibility: 69% accuracy (3 classes). Activity trend:
+   catches 63% of slowdowns. Associations, not guarantees._
+   ```
+   In profile-only mode, drop the Activity trend section and add one line saying a token unlocks it.
+
+6. **Offer one follow-up:** write a profile README (template in the playbook), or re-run the audit after the changes to show the new score.
+
+## Honesty rules
+- Always show the model-quality line. Never present a score as certain.
+- Say plainly that followers and stars are not inputs, and that the models read public signals, not skill.
+- Present the activity trend as an early-warning signal of moderate strength, never as a verdict about someone's work ethic.
+- Private work is invisible to the models. If `private_contribs` are high, say that their real activity is likely higher than it looks.
+
+## Files
+- `scripts/audit.py`: fetches the data, builds features, scores, runs repo checks (stdlib only)
+- `scripts/scorer.py`: dependency-free evaluator for the exported models (matches XGBoost exactly)
+- `scripts/gh_data.py`: GraphQL query and parser, identical to the training data pipeline
+- `scripts/*.json`: model files (visibility v3, activity trend, profile-only fallback)
+- `reference/fix-playbook.md`: action library mapped to each signal
+- `reference/methodology.md`: data, targets, features, evaluation, limitations

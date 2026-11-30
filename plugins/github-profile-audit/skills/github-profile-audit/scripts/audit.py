@@ -1,0 +1,291 @@
+#!/usr/bin/env python3
+"""GitHub Profile Visibility Audit (Python 3.8+, standard library only, nothing to install).
+
+Usage:
+    python3 scripts/audit.py <username>                 # full audit (needs a GitHub token)
+    python3 scripts/audit.py <username> --no-token      # profile-only audit, no token needed
+    python3 scripts/audit.py --graphql-json user.json   # offline: saved GraphQL user object
+    python3 scripts/audit.py --profile-json p.json [--repos-json r.json]   # offline, profile-only
+
+Token lookup order: GITHUB_TOKEN, GH_TOKEN, then `gh auth token` (GitHub CLI).
+A classic token with NO scopes is enough (github.com/settings/tokens).
+
+Network: only api.github.com (read-only). Prints one JSON object to stdout.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import sys
+import urllib.error
+import urllib.request
+from collections import Counter
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import gh_data  # noqa: E402
+import scorer  # noqa: E402
+
+LABELS = {
+    "repos_per_year": "Public repos created per year", "following": "Developers followed",
+    "account_age_days": "Account age (days)", "account_age_at_cutoff": "Account age a year ago (days)",
+    "public_gists": "Public gists", "has_company": "Company field filled",
+    "repo_gist_ratio": "Repos-to-gists mix", "total_projects": "Total public projects",
+    "has_bio": "Bio present", "public_repos": "Public repos",
+    "profile_completeness": "Profile completeness (bio, company, location, hireable)",
+    "hireable": "Marked hireable", "bio_length": "Bio length (characters)",
+    "project_density": "Projects per day of account age", "has_location": "Location field filled",
+    "original_repos": "Original (non-fork) repos", "fork_pct": "Share of repos that are forks (%)",
+    "pct_with_description": "Original repos with a description (%)",
+    "pct_with_topics": "Original repos with topics (%)",
+    "pct_with_license": "Original repos with a license (%)",
+    "pct_with_homepage": "Original repos with a demo/homepage link (%)",
+    "n_languages": "Languages used", "days_since_last_push": "Days since last push",
+    "repos_created_1y": "Repos created in the last year", "pinned_repos": "Pinned repos",
+    "has_profile_readme": "Profile README present", "has_blog": "Website/blog link",
+    "has_twitter": "X/Twitter linked",
+}
+_ACT = {"commits": "Commits", "prs": "Pull requests", "issues": "Issues opened",
+        "reviews": "PR reviews", "repos_contributed": "Repos committed to",
+        "private_contribs": "Private contributions", "contributions": "Total contributions",
+        "active_days": "Active days", "longest_streak": "Longest daily streak"}
+for _k, _v in _ACT.items():
+    LABELS[f"{_k}_90d"] = f"{_v} (last 90 days)"
+    LABELS[f"{_k}_1y"] = f"{_v} (last year)"
+    LABELS[f"{_k}_prev_1y"] = f"{_v} (previous year)"
+
+# Signals a developer can change (the rest, e.g. account age, are context only).
+FIXED = {"account_age_days", "account_age_at_cutoff", "repo_gist_ratio", "hireable"}
+
+
+# ---------------------------------------------------------------- GitHub access
+def find_token() -> str | None:
+    for var in ("GITHUB_TOKEN", "GH_TOKEN"):
+        if os.environ.get(var):
+            return os.environ[var].strip()
+    if shutil.which("gh"):
+        try:
+            out = subprocess.run(["gh", "auth", "token"], capture_output=True, text=True, timeout=10)
+            if out.returncode == 0 and out.stdout.strip():
+                return out.stdout.strip()
+        except Exception:
+            pass
+    return None
+
+
+def _request(url, token=None, body=None):
+    req = urllib.request.Request(url, data=json.dumps(body).encode() if body else None, headers={
+        "Accept": "application/vnd.github+json", "User-Agent": "github-profile-visibility-audit",
+        **({"Content-Type": "application/json"} if body else {})})
+    if token:
+        req.add_header("Authorization", f"Bearer {token}")
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            return json.load(r)
+    except urllib.error.HTTPError as e:
+        msg = {401: "GitHub token is invalid or expired",
+               403: "GitHub rate limit hit; set GITHUB_TOKEN or retry later",
+               404: "user not found"}.get(e.code, f"GitHub API error {e.code}")
+        fail(msg)
+    except urllib.error.URLError as e:
+        fail(f"could not reach api.github.com ({e.reason})")
+
+
+def fetch_graphql_user(login: str, token: str) -> dict:
+    now = datetime.now(timezone.utc)
+    iso = lambda d: d.strftime("%Y-%m-%dT%H:%M:%SZ")
+    variables = {"login": login, "now": iso(now), "y1": iso(now - timedelta(days=364)),
+                 "y2": iso(now - timedelta(days=728)), "q": iso(now - timedelta(days=90))}
+    body = _request("https://api.github.com/graphql", token,
+                    {"query": gh_data.USER_QUERY, "variables": variables})
+    user = (body.get("data") or {}).get("user")
+    if user is None:
+        errs = "; ".join(e.get("message", "") for e in body.get("errors", []))
+        fail(f"no GitHub user '{login}' (or it is an organization/bot). {errs}".strip())
+    return user
+
+
+def fail(msg: str):
+    print(json.dumps({"error": msg}))
+    sys.exit(1)
+
+
+# ---------------------------------------------------------------- features (same as training)
+def engineer(row: dict) -> dict:
+    f = dict(row)
+    for k in ("public_repos", "public_gists", "account_age_days", "following", "bio_length", "hireable"):
+        f[k] = float(f.get(k) or 0)
+    for src, flag in (("company", "has_company"), ("location", "has_location"),
+                      ("blog", "has_blog"), ("twitter_username", "has_twitter")):
+        if flag not in f:
+            f[flag] = int(bool(str(f.get(src) or "").strip()))
+    f["total_projects"] = f["public_repos"] + f["public_gists"]
+    f["project_density"] = f["total_projects"] / (f["account_age_days"] + 1)
+    f["repo_gist_ratio"] = f["public_repos"] / (f["public_gists"] + 1)
+    f["repos_per_year"] = f["public_repos"] / (f["account_age_days"] / 365 + 1)
+    f["has_bio"] = int(f["bio_length"] > 0)
+    f["profile_completeness"] = f["has_bio"] + f["has_company"] + f["has_location"] + f["hireable"]
+    f["account_age_at_cutoff"] = max(f["account_age_days"] - 364, 0)
+    return f
+
+
+def rest_row(profile: dict, now: datetime) -> dict:
+    created = datetime.fromisoformat(profile["created_at"].replace("Z", "+00:00"))
+    return {"public_repos": profile.get("public_repos") or 0, "public_gists": profile.get("public_gists") or 0,
+            "following": profile.get("following") or 0, "account_age_days": max((now - created).days, 0),
+            "bio_length": len(profile.get("bio") or ""), "hireable": int(bool(profile.get("hireable"))),
+            "company": profile.get("company"), "location": profile.get("location"),
+            "blog": profile.get("blog"), "twitter_username": profile.get("twitter_username")}
+
+
+# ---------------------------------------------------------------- repo checks
+def repo_checks_graphql(user: dict) -> dict:
+    own = user["ownRepos"]["nodes"]
+    return _checks(user["login"], [{
+        "name": r["name"], "stars": r["stargazerCount"], "description": r.get("description"),
+        "license": bool(r.get("licenseInfo")), "topics": r["repositoryTopics"]["totalCount"] > 0,
+        "homepage": bool(r.get("homepageUrl")),
+        "language": (r.get("primaryLanguage") or {}).get("name")} for r in own],
+        forks=user["forkRepos"]["totalCount"], total=user["allRepos"]["totalCount"],
+        pinned=user["pinnedItems"]["totalCount"], readme=user.get("profileReadme") is not None)
+
+
+def repo_checks_rest(login: str, repos: list) -> dict:
+    own = [r for r in repos if not r.get("fork")]
+    return _checks(login, [{
+        "name": r["name"], "stars": r.get("stargazers_count", 0), "description": r.get("description"),
+        "license": bool(r.get("license")), "topics": bool(r.get("topics")), "homepage": bool(r.get("homepage")),
+        "language": r.get("language")} for r in own],
+        forks=len(repos) - len(own), total=len(repos), pinned=None,
+        readme=any(r.get("name", "").lower() == login.lower() for r in repos))
+
+
+def _checks(login, own, forks, total, pinned, readme):
+    own = sorted(own, key=lambda r: r["stars"], reverse=True)
+    missing = lambda key: [r["name"] for r in own if not r[key] and r["name"].lower() != login.lower()]
+    return {
+        "original_repos": len(own), "fork_repos": forks,
+        "forks_pct": round(100 * forks / total) if total else 0,
+        "total_stars": sum(r["stars"] for r in own),
+        "pinned_repos": pinned, "has_profile_readme": readme,
+        "top_languages": [l for l, _ in Counter(r["language"] for r in own if r["language"]).most_common(5)],
+        "repos_missing_description": missing("description")[:10],
+        "repos_missing_license": missing("license")[:10],
+        "repos_missing_topics": missing("topics")[:10],
+        "repos_missing_demo_link": missing("homepage")[:10],
+        "top_repos": [{k: r[k] for k in ("name", "stars", "description")} for r in own[:5]],
+    }
+
+
+# ---------------------------------------------------------------- report
+def explain(model, feats: dict, k: int = 5):
+    probs, label, push = scorer.score(model, feats)
+    ranked = sorted(push.items(), key=lambda kv: kv[1], reverse=True)
+    item = lambda n: {"feature": n, "label": LABELS.get(n, n), "value": round(float(feats[n]), 2),
+                      "controllable": n not in FIXED, "impact": round(push[n], 3)}
+    return {
+        "level": label,
+        "probabilities": {c: round(p, 3) for c, p in probs.items()},
+        "raising_risk": [item(n) for n, v in ranked if v > 0.02][:k],
+        "lowering_risk": [item(n) for n, v in reversed(ranked) if v < -0.02][:k],
+    }
+
+
+def band(followers, stars):
+    if followers >= 100 or (stars is not None and stars >= 100):
+        return "Low"
+    if followers < 20 and (stars is None or stars < 10):
+        return "High"
+    return "Medium"
+
+
+def model_card(m):
+    t = m["test_metrics"]
+    if m["kind"] == "binary_at_risk":
+        return {"model": m["model_name"], "trained_on": f"{m['train_rows']:,} developers",
+                "at_risk_recall": t["test_recall_at_risk"], "at_risk_precision": t["test_precision_at_risk"],
+                "base_rate": t["at_risk_rate"], "roc_auc": t["test_roc_auc"]}
+    return {"model": m["model_name"], "trained_on": f"{m['train_rows']:,} developers",
+            "test_accuracy": t["test_accuracy"], "baseline_accuracy": m["baseline_accuracy"],
+            "roc_auc": t["test_roc_auc_ovr"], "target": m["target"]}
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("username", nargs="?")
+    ap.add_argument("--no-token", action="store_true", help="profile-only audit without a token")
+    ap.add_argument("--graphql-json")
+    ap.add_argument("--profile-json")
+    ap.add_argument("--repos-json")
+    a = ap.parse_args()
+    now = datetime.now(timezone.utc)
+    if a.username:
+        a.username = a.username.strip().strip("/").split("/")[-1].lstrip("@")
+
+    user = profile = repos = None
+    if a.graphql_json:
+        user = json.loads(Path(a.graphql_json).read_text())
+    elif a.profile_json:
+        profile = json.loads(Path(a.profile_json).read_text())
+        repos = json.loads(Path(a.repos_json).read_text()) if a.repos_json else None
+    elif a.username:
+        token = None if a.no_token else find_token()
+        if token:
+            user = fetch_graphql_user(a.username, token)
+        else:
+            profile = _request(f"https://api.github.com/users/{a.username}")
+            if profile.get("type") != "User":
+                fail("this is an organization or bot account, not a developer profile")
+            repos = _request(f"https://api.github.com/users/{a.username}/repos?per_page=100&type=owner&sort=pushed")
+    else:
+        ap.error("give a username, --graphql-json or --profile-json")
+
+    if user is not None:                                   # full mode: v3 models
+        row = gh_data.parse_user(user, now)
+        feats = engineer(row)
+        vis_model, dec_model = scorer.load("visibility_risk_model.json"), scorer.load("activity_decline_model.json")
+        out = {
+            "mode": "full",
+            "username": user["login"],
+            "actual": {"followers": row["followers"], "total_stars": row["total_stars"],
+                       "band": band(row["followers"], row["total_stars"])},
+            "visibility": {**explain(vis_model, feats), "model": model_card(vis_model)},
+            "activity_trend": {**explain(dec_model, feats), "model": model_card(dec_model)},
+            "activity": {k: row[k] for k in ("commits_1y", "prs_1y", "issues_1y", "reviews_1y",
+                                             "active_days_1y", "longest_streak_1y", "contributions_1y",
+                                             "contributions_prev_1y", "active_days_90d", "days_since_last_push")},
+            "profile_fields": {"bio": user.get("bio"), "company": user.get("company"),
+                               "location": user.get("location"), "website": user.get("websiteUrl"),
+                               "twitter": user.get("twitterUsername"), "hireable": user.get("isHireable")},
+            "repo_checks": repo_checks_graphql(user),
+        }
+    else:                                                  # profile-only mode: v2 model
+        if "created_at" not in profile:
+            fail(f"not a GitHub user profile: {profile.get('message', '')}")
+        feats = engineer(rest_row(profile, now))
+        model = scorer.load("visibility_risk_model_v2.json")
+        checks = repo_checks_rest(profile["login"], repos) if repos is not None else None
+        stars = checks["total_stars"] if checks else None
+        out = {
+            "mode": "profile-only (no token: activity data and the activity-trend model are unavailable)",
+            "username": profile["login"],
+            "actual": {"followers": profile.get("followers", 0), "total_stars": stars,
+                       "band": band(profile.get("followers", 0), stars)},
+            "visibility": {**explain(model, feats), "model": model_card(model)},
+            "profile_fields": {"bio": profile.get("bio"), "company": profile.get("company"),
+                               "location": profile.get("location"), "website": profile.get("blog"),
+                               "twitter": profile.get("twitter_username"), "hireable": profile.get("hireable")},
+            "repo_checks": checks,
+        }
+    out["note"] = ("Followers and stars are never model inputs; predictions come from activity and "
+                   "profile signals. Associations from 20,934 developers, not guarantees.")
+    print(json.dumps(out, indent=2))
+
+
+if __name__ == "__main__":
+    main()
