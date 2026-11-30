@@ -321,10 +321,26 @@ def main():
 
 
 def clean_username(raw: str) -> str:
-    u = raw.strip().strip("/").split("?")[0].split("#")[0]
+    try:
+        return clean_username_or_raise(raw)
+    except AuditError as e:
+        fail(e.message, e.kind)
+
+
+def audit_user(username: str, no_token: bool = False) -> dict:
+    """Audit one GitHub username and return the result dict (raises AuditError).
+
+    Used by the remote connector server; the CLI goes through main()."""
+    from types import SimpleNamespace
+    return run(SimpleNamespace(username=clean_username_or_raise(username), no_token=no_token,
+                               paste=None, graphql_json=None, profile_json=None, repos_json=None))
+
+
+def clean_username_or_raise(raw: str) -> str:
+    u = (raw or "").strip().strip("/").split("?")[0].split("#")[0]
     u = u.split("github.com/")[-1].split("/")[0].lstrip("@").strip()
-    if not re.fullmatch(r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})", u or ""):
-        fail(f"'{raw}' is not a valid GitHub username", "bad_input")
+    if not re.fullmatch(r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})", u):
+        raise AuditError(f"'{raw}' is not a valid GitHub username", "bad_input")
     return u
 
 

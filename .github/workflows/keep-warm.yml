@@ -1,0 +1,15 @@
+# Keeps the free Render connector awake (free services sleep after 15 minutes idle,
+# and a ~1 minute cold start can make Claude's first connector call time out).
+# Set the repository variable CONNECTOR_URL (Settings -> Secrets and variables ->
+# Actions -> Variables), e.g. https://github-profile-audit.onrender.com
+name: keep-warm
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+jobs:
+  ping:
+    if: ${{ vars.CONNECTOR_URL != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - run: curl -fsS --max-time 90 "${{ vars.CONNECTOR_URL }}/health"

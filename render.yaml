@@ -1,0 +1,20 @@
+# One-click deploy of the Claude connector (remote MCP server) to Render's free plan.
+# README -> "Deploy to Render" button, or Render dashboard -> New -> Blueprint -> this repo.
+services:
+  - type: web
+    name: github-profile-audit
+    runtime: python
+    plan: free
+    buildCommand: pip install -r server/requirements.txt
+    startCommand: uvicorn server.app:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    autoDeployTrigger: commit
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: GITHUB_TOKEN          # classic token, NO scopes (read-only public data)
+        sync: false                # Render asks for the value during deploy; never committed
+      - key: MAX_AUDITS_PER_HOUR
+        value: "600"
+      - key: AUDIT_CACHE_SECONDS
+        value: "1800"
