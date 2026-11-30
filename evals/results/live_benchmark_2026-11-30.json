@@ -1,0 +1,1961 @@
+{
+ "date": "2026-11-30",
+ "accuracy": 0.5933333333333334,
+ "balanced_accuracy": 0.582595498724531,
+ "majority_baseline": 0.49333333333333335,
+ "severe_error_rate": 0.06666666666666667,
+ "n": 150,
+ "skipped": 0,
+ "rows": [
+  {
+   "stratum": "0-19 followers",
+   "followers": 19,
+   "total_stars": 12,
+   "actual": "Medium",
+   "predicted": "Medium",
+   "probabilities": {
+    "High": 0.128,
+    "Medium": 0.68,
+    "Low": 0.192
+   },
+   "contributions_1y": 754
+  },
+  {
+   "stratum": "0-19 followers",
+   "followers": 19,
+   "total_stars": 0,
+   "actual": "High",
+   "predicted": "High",
+   "probabilities": {
+    "High": 0.85,
+    "Medium": 0.104,
+    "Low": 0.046
+   },
+   "contributions_1y": 0
+  },
+  {
+   "stratum": "0-19 followers",
+   "followers": 19,
+   "total_stars": 59,
+   "actual": "Medium",
+   "predicted": "Medium",
+   "probabilities": {
+    "High": 0.046,
+    "Medium": 0.652,
+    "Low": 0.301
+   },
+   "contributions_1y": 0
+  },
+  {
+   "stratum": "0-19 followers",
+   "followers": 19,
+   "total_stars": 9,
+   "actual": "High",
+   "predicted": "Medium",
+   "probabilities": {
+    "High": 0.46,
+    "Medium": 0.461,
+    "Low": 0.079
+   },
+   "contributions_1y": 0
+  },
+  {
+   "stratum": "0-19 followers",
+   "followers": 19,
+   "total_stars": 5,
+   "actual": "High",
+   "predicted": "Medium",
+   "probabilities": {
+    "High": 0.072,
+    "Medium": 0.489,
+    "Low": 0.439
+   },
+   "contributions_1y": 91
+  },
+  {
+   "stratum": "0-19 followers",
+   "followers": 19,
+   "total_stars": 0,
+   "actual": "High",
+   "predicted": "Medium",
+   "probabilities": {
+    "High": 0.397,
+    "Medium": 0.499,
+    "Low": 0.104
+   },
+   "contributions_1y": 1
+  },
+  {
+   "stratum": "0-19 followers",
+   "followers": 19,
+   "total_stars": 4,
+   "actual": "High",
+   "predicted": "Medium",
+   "probabilities": {
+    "High": 0.211,
+    "Medium": 0.696,
+    "Low": 0.093
+   },
+   "contributions_1y": 296
+  },
+  {
+   "stratum": "0-19 followers",
+   "followers": 19,
+   "total_stars": 4,
+   "actual": "High",
+   "predicted": "High",
+   "probabilities": {
+    "High": 0.801,
+    "Medium": 0.185,
+    "Low": 0.014
+   },
+   "contributions_1y": 0
+  },
+  {
+   "stratum": "0-19 followers",
+   "followers": 19,
+   "total_stars": 2,
+   "actual": "High",
+   "predicted": "High",
+   "probabilities": {
+    "High": 0.689,
+    "Medium": 0.263,
+    "Low": 0.047
+   },
+   "contributions_1y": 0
+  },
+  {
+   "stratum": "0-19 followers",
+   "followers": 19,
+   "total_stars": 384,
+   "actual": "Low",
+   "predicted": "Low",
+   "probabilities": {
+    "High": 0.036,
+    "Medium": 0.276,
+    "Low": 0.688
+   },
+   "contributions_1y": 0
+  },
+  {
+   "stratum": "0-19 followers",
+   "followers": 19,
+   "total_stars": 2,
+   "actual": "High",
+   "predicted": "High",
+   "probabilities": {
+    "High": 0.777,
+    "Medium": 0.201,
+    "Low": 0.021
+   },
+   "contributions_1y": 0
+  },
+  {
+   "stratum": "0-19 followers",
+   "followers": 19,
+   "total_stars": 6,
+   "actual": "High",
+   "predicted": "Medium",
+   "probabilities": {
+    "High": 0.353,
+    "Medium": 0.617,
+    "Low": 0.03
+   },
+   "contributions_1y": 2144
+  },
+  {
+   "stratum": "0-19 followers",
+   "followers": 19,
+   "total_stars": 104,
+   "actual": "Low",
+   "predicted": "High",
+   "probabilities": {
+    "High": 0.592,
+    "Medium": 0.329,
+    "Low": 0.079
+   },
+   "contributions_1y": 0
+  },
+  {
+   "stratum": "0-19 followers",
+   "followers": 19,
+   "total_stars": 101,
+   "actual": "Low",
+   "predicted": "High",
+   "probabilities": {
+    "High": 0.541,
+    "Medium": 0.395,
+    "Low": 0.064
+   },
+   "contributions_1y": 3
+  },
+  {
+   "stratum": "0-19 followers",
+   "followers": 19,
+   "total_stars": 31,
+   "actual": "Medium",
+   "predicted": "Medium",
+   "probabilities": {
+    "High": 0.246,
+    "Medium": 0.595,
+    "Low": 0.159
+   },
+   "contributions_1y": 0
+  },
+  {
+   "stratum": "0-19 followers",
+   "followers": 19,
+   "total_stars": 5,
+   "actual": "High",
+   "predicted": "Medium",
+   "probabilities": {
+    "High": 0.029,
+    "Medium": 0.597,
+    "Low": 0.374
+   },
+   "contributions_1y": 125
+  },
+  {
+   "stratum": "0-19 followers",
+   "followers": 19,
+   "total_stars": 11,
+   "actual": "Medium",
+   "predicted": "Medium",
+   "probabilities": {
+    "High": 0.082,
+    "Medium": 0.571,
+    "Low": 0.347
+   },
+   "contributions_1y": 16
+  },
+  {
+   "stratum": "0-19 followers",
+   "followers": 19,
+   "total_stars": 0,
+   "actual": "High",
+   "predicted": "Medium",
+   "probabilities": {
+    "High": 0.413,
+    "Medium": 0.523,
+    "Low": 0.064
+   },
+   "contributions_1y": 1075
+  },
+  {
+   "stratum": "0-19 followers",
+   "followers": 19,
+   "total_stars": 0,
+   "actual": "High",
+   "predicted": "High",
+   "probabilities": {
+    "High": 0.83,
+    "Medium": 0.159,
+    "Low": 0.012
+   },
+   "contributions_1y": 13
+  },
+  {
+   "stratum": "0-19 followers",
+   "followers": 19,
+   "total_stars": 1,
+   "actual": "High",
+   "predicted": "High",
+   "probabilities": {
+    "High": 0.758,
+    "Medium": 0.219,
+    "Low": 0.024
+   },
+   "contributions_1y": 9
+  },
+  {
+   "stratum": "0-19 followers",
+   "followers": 19,
+   "total_stars": 4,
+   "actual": "High",
+   "predicted": "High",
+   "probabilities": {
+    "High": 0.556,
+    "Medium": 0.397,
+    "Low": 0.047
+   },
+   "contributions_1y": 1880
+  },
+  {
+   "stratum": "0-19 followers",
+   "followers": 19,
+   "total_stars": 50,
+   "actual": "Medium",
+   "predicted": "Medium",
+   "probabilities": {
+    "High": 0.401,
+    "Medium": 0.531,
+    "Low": 0.068
+   },
+   "contributions_1y": 1
+  },
+  {
+   "stratum": "0-19 followers",
+   "followers": 19,
+   "total_stars": 18,
+   "actual": "Medium",
+   "predicted": "Medium",
+   "probabilities": {
+    "High": 0.027,
+    "Medium": 0.65,
+    "Low": 0.323
+   },
+   "contributions_1y": 0
+  },
+  {
+   "stratum": "0-19 followers",
+   "followers": 19,
+   "total_stars": 18,
+   "actual": "Medium",
+   "predicted": "Medium",
+   "probabilities": {
+    "High": 0.329,
+    "Medium": 0.536,
+    "Low": 0.135
+   },
+   "contributions_1y": 2453
+  },
+  {
+   "stratum": "0-19 followers",
+   "followers": 19,
+   "total_stars": 27,
+   "actual": "Medium",
+   "predicted": "High",
+   "probabilities": {
+    "High": 0.537,
+    "Medium": 0.356,
+    "Low": 0.107
+   },
+   "contributions_1y": 0
+  },
+  {
+   "stratum": "0-19 followers",
+   "followers": 19,
+   "total_stars": 29,
+   "actual": "Medium",
+   "predicted": "Medium",
+   "probabilities": {
+    "High": 0.446,
+    "Medium": 0.466,
+    "Low": 0.088
+   },
+   "contributions_1y": 398
+  },
+  {
+   "stratum": "0-19 followers",
+   "followers": 19,
+   "total_stars": 81,
+   "actual": "Medium",
+   "predicted": "Medium",
+   "probabilities": {
+    "High": 0.033,
+    "Medium": 0.584,
+    "Low": 0.383
+   },
+   "contributions_1y": 55
+  },
+  {
+   "stratum": "0-19 followers",
+   "followers": 19,
+   "total_stars": 1,
+   "actual": "High",
+   "predicted": "Medium",
+   "probabilities": {
+    "High": 0.145,
+    "Medium": 0.764,
+    "Low": 0.091
+   },
+   "contributions_1y": 1029
+  },
+  {
+   "stratum": "0-19 followers",
+   "followers": 19,
+   "total_stars": 0,
+   "actual": "High",
+   "predicted": "High",
+   "probabilities": {
+    "High": 0.856,
+    "Medium": 0.126,
+    "Low": 0.019
+   },
+   "contributions_1y": 696
+  },
+  {
+   "stratum": "0-19 followers",
+   "followers": 19,
+   "total_stars": 0,
+   "actual": "High",
+   "predicted": "High",
+   "probabilities": {
+    "High": 0.958,
+    "Medium": 0.037,
+    "Low": 0.005
+   },
+   "contributions_1y": 0
+  },
+  {
+   "stratum": "0-19 followers",
+   "followers": 19,
+   "total_stars": 9,
+   "actual": "High",
+   "predicted": "Medium",
+   "probabilities": {
+    "High": 0.294,
+    "Medium": 0.503,
+    "Low": 0.202
+   },
+   "contributions_1y": 389
+  },
+  {
+   "stratum": "0-19 followers",
+   "followers": 19,
+   "total_stars": 0,
+   "actual": "High",
+   "predicted": "High",
+   "probabilities": {
+    "High": 0.579,
+    "Medium": 0.386,
+    "Low": 0.035
+   },
+   "contributions_1y": 628
+  },
+  {
+   "stratum": "0-19 followers",
+   "followers": 19,
+   "total_stars": 16,
+   "actual": "Medium",
+   "predicted": "Medium",
+   "probabilities": {
+    "High": 0.27,
+    "Medium": 0.396,
+    "Low": 0.335
+   },
+   "contributions_1y": 9
+  },
+  {
+   "stratum": "0-19 followers",
+   "followers": 19,
+   "total_stars": 3,
+   "actual": "High",
+   "predicted": "High",
+   "probabilities": {
+    "High": 0.584,
+    "Medium": 0.393,
+    "Low": 0.024
+   },
+   "contributions_1y": 27
+  },
+  {
+   "stratum": "0-19 followers",
+   "followers": 19,
+   "total_stars": 128,
+   "actual": "Low",
+   "predicted": "Medium",
+   "probabilities": {
+    "High": 0.189,
+    "Medium": 0.666,
+    "Low": 0.145
+   },
+   "contributions_1y": 654
+  },
+  {
+   "stratum": "0-19 followers",
+   "followers": 19,
+   "total_stars": 0,
+   "actual": "High",
+   "predicted": "Medium",
+   "probabilities": {
+    "High": 0.407,
+    "Medium": 0.449,
+    "Low": 0.144
+   },
+   "contributions_1y": 751
+  },
+  {
+   "stratum": "0-19 followers",
+   "followers": 19,
+   "total_stars": 22,
+   "actual": "Medium",
+   "predicted": "Medium",
+   "probabilities": {
+    "High": 0.151,
+    "Medium": 0.722,
+    "Low": 0.127
+   },
+   "contributions_1y": 440
+  },
+  {
+   "stratum": "0-19 followers",
+   "followers": 19,
+   "total_stars": 1,
+   "actual": "High",
+   "predicted": "Medium",
+   "probabilities": {
+    "High": 0.282,
+    "Medium": 0.556,
+    "Low": 0.162
+   },
+   "contributions_1y": 30
+  },
+  {
+   "stratum": "0-19 followers",
+   "followers": 19,
+   "total_stars": 4,
+   "actual": "High",
+   "predicted": "High",
+   "probabilities": {
+    "High": 0.682,
+    "Medium": 0.296,
+    "Low": 0.021
+   },
+   "contributions_1y": 215
+  },
+  {
+   "stratum": "0-19 followers",
+   "followers": 19,
+   "total_stars": 6,
+   "actual": "High",
+   "predicted": "Medium",
+   "probabilities": {
+    "High": 0.217,
+    "Medium": 0.563,
+    "Low": 0.22
+   },
+   "contributions_1y": 17
+  },
+  {
+   "stratum": "0-19 followers",
+   "followers": 19,
+   "total_stars": 2,
+   "actual": "High",
+   "predicted": "Medium",
+   "probabilities": {
+    "High": 0.051,
+    "Medium": 0.646,
+    "Low": 0.303
+   },
+   "contributions_1y": 360
+  },
+  {
+   "stratum": "0-19 followers",
+   "followers": 19,
+   "total_stars": 56,
+   "actual": "Medium",
+   "predicted": "Medium",
+   "probabilities": {
+    "High": 0.234,
+    "Medium": 0.455,
+    "Low": 0.311
+   },
+   "contributions_1y": 4
+  },
+  {
+   "stratum": "0-19 followers",
+   "followers": 19,
+   "total_stars": 22,
+   "actual": "Medium",
+   "predicted": "Low",
+   "probabilities": {
+    "High": 0.044,
+    "Medium": 0.405,
+    "Low": 0.55
+   },
+   "contributions_1y": 14
+  },
+  {
+   "stratum": "0-19 followers",
+   "followers": 19,
+   "total_stars": 7,
+   "actual": "High",
+   "predicted": "High",
+   "probabilities": {
+    "High": 0.522,
+    "Medium": 0.412,
+    "Low": 0.067
+   },
+   "contributions_1y": 257
+  },
+  {
+   "stratum": "0-19 followers",
+   "followers": 19,
+   "total_stars": 8,
+   "actual": "High",
+   "predicted": "High",
+   "probabilities": {
+    "High": 0.513,
+    "Medium": 0.442,
+    "Low": 0.044
+   },
+   "contributions_1y": 175
+  },
+  {
+   "stratum": "0-19 followers",
+   "followers": 19,
+   "total_stars": 0,
+   "actual": "High",
+   "predicted": "High",
+   "probabilities": {
+    "High": 0.867,
+    "Medium": 0.107,
+    "Low": 0.025
+   },
+   "contributions_1y": 0
+  },
+  {
+   "stratum": "0-19 followers",
+   "followers": 19,
+   "total_stars": 7,
+   "actual": "High",
+   "predicted": "High",
+   "probabilities": {
+    "High": 0.783,
+    "Medium": 0.197,
+    "Low": 0.019
+   },
+   "contributions_1y": 0
+  },
+  {
+   "stratum": "0-19 followers",
+   "followers": 19,
+   "total_stars": 0,
+   "actual": "High",
+   "predicted": "High",
+   "probabilities": {
+    "High": 0.707,
+    "Medium": 0.272,
+    "Low": 0.021
+   },
+   "contributions_1y": 24
+  },
+  {
+   "stratum": "0-19 followers",
+   "followers": 19,
+   "total_stars": 75,
+   "actual": "Medium",
+   "predicted": "Low",
+   "probabilities": {
+    "High": 0.079,
+    "Medium": 0.329,
+    "Low": 0.592
+   },
+   "contributions_1y": 3
+  },
+  {
+   "stratum": "0-19 followers",
+   "followers": 19,
+   "total_stars": 0,
+   "actual": "High",
+   "predicted": "Medium",
+   "probabilities": {
+    "High": 0.283,
+    "Medium": 0.558,
+    "Low": 0.159
+   },
+   "contributions_1y": 3
+  },
+  {
+   "stratum": "20-99 followers",
+   "followers": 92,
+   "total_stars": 0,
+   "actual": "Medium",
+   "predicted": "High",
+   "probabilities": {
+    "High": 0.914,
+    "Medium": 0.063,
+    "Low": 0.023
+   },
+   "contributions_1y": 1
+  },
+  {
+   "stratum": "20-99 followers",
+   "followers": 95,
+   "total_stars": 2,
+   "actual": "Medium",
+   "predicted": "Medium",
+   "probabilities": {
+    "High": 0.302,
+    "Medium": 0.629,
+    "Low": 0.069
+   },
+   "contributions_1y": 172
+  },
+  {
+   "stratum": "20-99 followers",
+   "followers": 93,
+   "total_stars": 365,
+   "actual": "Low",
+   "predicted": "Low",
+   "probabilities": {
+    "High": 0.002,
+    "Medium": 0.05,
+    "Low": 0.948
+   },
+   "contributions_1y": 11613
+  },
+  {
+   "stratum": "20-99 followers",
+   "followers": 98,
+   "total_stars": 16,
+   "actual": "Medium",
+   "predicted": "Low",
+   "probabilities": {
+    "High": 0.004,
+    "Medium": 0.275,
+    "Low": 0.721
+   },
+   "contributions_1y": 2500
+  },
+  {
+   "stratum": "20-99 followers",
+   "followers": 98,
+   "total_stars": 3,
+   "actual": "Medium",
+   "predicted": "Medium",
+   "probabilities": {
+    "High": 0.039,
+    "Medium": 0.856,
+    "Low": 0.105
+   },
+   "contributions_1y": 2
+  },
+  {
+   "stratum": "20-99 followers",
+   "followers": 99,
+   "total_stars": 54,
+   "actual": "Medium",
+   "predicted": "High",
+   "probabilities": {
+    "High": 0.627,
+    "Medium": 0.22,
+    "Low": 0.153
+   },
+   "contributions_1y": 0
+  },
+  {
+   "stratum": "20-99 followers",
+   "followers": 94,
+   "total_stars": 16,
+   "actual": "Medium",
+   "predicted": "Low",
+   "probabilities": {
+    "High": 0.0,
+    "Medium": 0.042,
+    "Low": 0.958
+   },
+   "contributions_1y": 7725
+  },
+  {
+   "stratum": "20-99 followers",
+   "followers": 93,
+   "total_stars": 73,
+   "actual": "Medium",
+   "predicted": "Low",
+   "probabilities": {
+    "High": 0.0,
+    "Medium": 0.067,
+    "Low": 0.933
+   },
+   "contributions_1y": 836
+  },
+  {
+   "stratum": "20-99 followers",
+   "followers": 95,
+   "total_stars": 322,
+   "actual": "Low",
+   "predicted": "Low",
+   "probabilities": {
+    "High": 0.002,
+    "Medium": 0.103,
+    "Low": 0.894
+   },
+   "contributions_1y": 170
+  },
+  {
+   "stratum": "20-99 followers",
+   "followers": 96,
+   "total_stars": 24,
+   "actual": "Medium",
+   "predicted": "Low",
+   "probabilities": {
+    "High": 0.002,
+    "Medium": 0.089,
+    "Low": 0.909
+   },
+   "contributions_1y": 4765
+  },
+  {
+   "stratum": "20-99 followers",
+   "followers": 95,
+   "total_stars": 24,
+   "actual": "Medium",
+   "predicted": "Low",
+   "probabilities": {
+    "High": 0.0,
+    "Medium": 0.211,
+    "Low": 0.789
+   },
+   "contributions_1y": 930
+  },
+  {
+   "stratum": "20-99 followers",
+   "followers": 95,
+   "total_stars": 26,
+   "actual": "Medium",
+   "predicted": "Low",
+   "probabilities": {
+    "High": 0.003,
+    "Medium": 0.228,
+    "Low": 0.769
+   },
+   "contributions_1y": 219
+  },
+  {
+   "stratum": "20-99 followers",
+   "followers": 83,
+   "total_stars": 26,
+   "actual": "Medium",
+   "predicted": "Medium",
+   "probabilities": {
+    "High": 0.01,
+    "Medium": 0.72,
+    "Low": 0.27
+   },
+   "contributions_1y": 824
+  },
+  {
+   "stratum": "20-99 followers",
+   "followers": 88,
+   "total_stars": 4,
+   "actual": "Medium",
+   "predicted": "Medium",
+   "probabilities": {
+    "High": 0.009,
+    "Medium": 0.63,
+    "Low": 0.362
+   },
+   "contributions_1y": 1814
+  },
+  {
+   "stratum": "20-99 followers",
+   "followers": 83,
+   "total_stars": 21,
+   "actual": "Medium",
+   "predicted": "Medium",
+   "probabilities": {
+    "High": 0.026,
+    "Medium": 0.655,
+    "Low": 0.319
+   },
+   "contributions_1y": 88
+  },
+  {
+   "stratum": "20-99 followers",
+   "followers": 93,
+   "total_stars": 37,
+   "actual": "Medium",
+   "predicted": "Low",
+   "probabilities": {
+    "High": 0.0,
+    "Medium": 0.157,
+    "Low": 0.843
+   },
+   "contributions_1y": 3600
+  },
+  {
+   "stratum": "20-99 followers",
+   "followers": 92,
+   "total_stars": 168,
+   "actual": "Low",
+   "predicted": "Low",
+   "probabilities": {
+    "High": 0.009,
+    "Medium": 0.188,
+    "Low": 0.803
+   },
+   "contributions_1y": 101
+  },
+  {
+   "stratum": "20-99 followers",
+   "followers": 93,
+   "total_stars": 5,
+   "actual": "Medium",
+   "predicted": "Low",
+   "probabilities": {
+    "High": 0.111,
+    "Medium": 0.388,
+    "Low": 0.501
+   },
+   "contributions_1y": 23897
+  },
+  {
+   "stratum": "20-99 followers",
+   "followers": 95,
+   "total_stars": 101,
+   "actual": "Low",
+   "predicted": "Medium",
+   "probabilities": {
+    "High": 0.018,
+    "Medium": 0.685,
+    "Low": 0.297
+   },
+   "contributions_1y": 773
+  },
+  {
+   "stratum": "20-99 followers",
+   "followers": 94,
+   "total_stars": 98,
+   "actual": "Medium",
+   "predicted": "Low",
+   "probabilities": {
+    "High": 0.0,
+    "Medium": 0.034,
+    "Low": 0.966
+   },
+   "contributions_1y": 4762
+  },
+  {
+   "stratum": "20-99 followers",
+   "followers": 93,
+   "total_stars": 312,
+   "actual": "Low",
+   "predicted": "High",
+   "probabilities": {
+    "High": 0.502,
+    "Medium": 0.298,
+    "Low": 0.2
+   },
+   "contributions_1y": 189
+  },
+  {
+   "stratum": "20-99 followers",
+   "followers": 96,
+   "total_stars": 41,
+   "actual": "Medium",
+   "predicted": "Low",
+   "probabilities": {
+    "High": 0.104,
+    "Medium": 0.393,
+    "Low": 0.503
+   },
+   "contributions_1y": 92
+  },
+  {
+   "stratum": "20-99 followers",
+   "followers": 97,
+   "total_stars": 22,
+   "actual": "Medium",
+   "predicted": "Medium",
+   "probabilities": {
+    "High": 0.002,
+    "Medium": 0.509,
+    "Low": 0.489
+   },
+   "contributions_1y": 635
+  },
+  {
+   "stratum": "20-99 followers",
+   "followers": 96,
+   "total_stars": 12,
+   "actual": "Medium",
+   "predicted": "Low",
+   "probabilities": {
+    "High": 0.004,
+    "Medium": 0.152,
+    "Low": 0.844
+   },
+   "contributions_1y": 110
+  },
+  {
+   "stratum": "20-99 followers",
+   "followers": 94,
+   "total_stars": 1,
+   "actual": "Medium",
+   "predicted": "Low",
+   "probabilities": {
+    "High": 0.003,
+    "Medium": 0.234,
+    "Low": 0.763
+   },
+   "contributions_1y": 16455
+  },
+  {
+   "stratum": "20-99 followers",
+   "followers": 96,
+   "total_stars": 134,
+   "actual": "Low",
+   "predicted": "Low",
+   "probabilities": {
+    "High": 0.001,
+    "Medium": 0.189,
+    "Low": 0.809
+   },
+   "contributions_1y": 37
+  },
+  {
+   "stratum": "20-99 followers",
+   "followers": 95,
+   "total_stars": 142,
+   "actual": "Low",
+   "predicted": "Low",
+   "probabilities": {
+    "High": 0.002,
+    "Medium": 0.321,
+    "Low": 0.677
+   },
+   "contributions_1y": 6022
+  },
+  {
+   "stratum": "20-99 followers",
+   "followers": 93,
+   "total_stars": 2,
+   "actual": "Medium",
+   "predicted": "High",
+   "probabilities": {
+    "High": 0.861,
+    "Medium": 0.127,
+    "Low": 0.012
+   },
+   "contributions_1y": 6179
+  },
+  {
+   "stratum": "20-99 followers",
+   "followers": 94,
+   "total_stars": 108,
+   "actual": "Low",
+   "predicted": "Low",
+   "probabilities": {
+    "High": 0.001,
+    "Medium": 0.111,
+    "Low": 0.887
+   },
+   "contributions_1y": 52413
+  },
+  {
+   "stratum": "20-99 followers",
+   "followers": 93,
+   "total_stars": 1,
+   "actual": "Medium",
+   "predicted": "Medium",
+   "probabilities": {
+    "High": 0.005,
+    "Medium": 0.598,
+    "Low": 0.398
+   },
+   "contributions_1y": 524
+  },
+  {
+   "stratum": "20-99 followers",
+   "followers": 98,
+   "total_stars": 565,
+   "actual": "Low",
+   "predicted": "Low",
+   "probabilities": {
+    "High": 0.046,
+    "Medium": 0.368,
+    "Low": 0.585
+   },
+   "contributions_1y": 581
+  },
+  {
+   "stratum": "20-99 followers",
+   "followers": 98,
+   "total_stars": 677,
+   "actual": "Low",
+   "predicted": "Low",
+   "probabilities": {
+    "High": 0.028,
+    "Medium": 0.232,
+    "Low": 0.74
+   },
+   "contributions_1y": 7
+  },
+  {
+   "stratum": "20-99 followers",
+   "followers": 97,
+   "total_stars": 986,
+   "actual": "Low",
+   "predicted": "Medium",
+   "probabilities": {
+    "High": 0.061,
+    "Medium": 0.5,
+    "Low": 0.44
+   },
+   "contributions_1y": 0
+  },
+  {
+   "stratum": "20-99 followers",
+   "followers": 94,
+   "total_stars": 1382,
+   "actual": "Low",
+   "predicted": "Medium",
+   "probabilities": {
+    "High": 0.07,
+    "Medium": 0.604,
+    "Low": 0.325
+   },
+   "contributions_1y": 787
+  },
+  {
+   "stratum": "20-99 followers",
+   "followers": 96,
+   "total_stars": 13,
+   "actual": "Medium",
+   "predicted": "Medium",
+   "probabilities": {
+    "High": 0.018,
+    "Medium": 0.649,
+    "Low": 0.333
+   },
+   "contributions_1y": 13
+  },
+  {
+   "stratum": "20-99 followers",
+   "followers": 95,
+   "total_stars": 85,
+   "actual": "Medium",
+   "predicted": "High",
+   "probabilities": {
+    "High": 0.809,
+    "Medium": 0.163,
+    "Low": 0.028
+   },
+   "contributions_1y": 0
+  },
+  {
+   "stratum": "20-99 followers",
+   "followers": 94,
+   "total_stars": 16,
+   "actual": "Medium",
+   "predicted": "Medium",
+   "probabilities": {
+    "High": 0.014,
+    "Medium": 0.543,
+    "Low": 0.443
+   },
+   "contributions_1y": 31
+  },
+  {
+   "stratum": "20-99 followers",
+   "followers": 95,
+   "total_stars": 0,
+   "actual": "Medium",
+   "predicted": "Medium",
+   "probabilities": {
+    "High": 0.249,
+    "Medium": 0.705,
+    "Low": 0.046
+   },
+   "contributions_1y": 0
+  },
+  {
+   "stratum": "20-99 followers",
+   "followers": 94,
+   "total_stars": 2,
+   "actual": "Medium",
+   "predicted": "Medium",
+   "probabilities": {
+    "High": 0.151,
+    "Medium": 0.803,
+    "Low": 0.046
+   },
+   "contributions_1y": 12
+  },
+  {
+   "stratum": "20-99 followers",
+   "followers": 90,
+   "total_stars": 39,
+   "actual": "Medium",
+   "predicted": "Medium",
+   "probabilities": {
+    "High": 0.227,
+    "Medium": 0.687,
+    "Low": 0.086
+   },
+   "contributions_1y": 123
+  },
+  {
+   "stratum": "20-99 followers",
+   "followers": 91,
+   "total_stars": 43,
+   "actual": "Medium",
+   "predicted": "Medium",
+   "probabilities": {
+    "High": 0.023,
+    "Medium": 0.64,
+    "Low": 0.337
+   },
+   "contributions_1y": 4121
+  },
+  {
+   "stratum": "20-99 followers",
+   "followers": 90,
+   "total_stars": 539,
+   "actual": "Low",
+   "predicted": "High",
+   "probabilities": {
+    "High": 0.947,
+    "Medium": 0.042,
+    "Low": 0.011
+   },
+   "contributions_1y": 0
+  },
+  {
+   "stratum": "20-99 followers",
+   "followers": 97,
+   "total_stars": 182,
+   "actual": "Low",
+   "predicted": "Low",
+   "probabilities": {
+    "High": 0.001,
+    "Medium": 0.134,
+    "Low": 0.865
+   },
+   "contributions_1y": 1072
+  },
+  {
+   "stratum": "20-99 followers",
+   "followers": 99,
+   "total_stars": 2420,
+   "actual": "Low",
+   "predicted": "Low",
+   "probabilities": {
+    "High": 0.004,
+    "Medium": 0.256,
+    "Low": 0.741
+   },
+   "contributions_1y": 115
+  },
+  {
+   "stratum": "20-99 followers",
+   "followers": 99,
+   "total_stars": 497,
+   "actual": "Low",
+   "predicted": "Low",
+   "probabilities": {
+    "High": 0.019,
+    "Medium": 0.489,
+    "Low": 0.492
+   },
+   "contributions_1y": 3091
+  },
+  {
+   "stratum": "20-99 followers",
+   "followers": 97,
+   "total_stars": 169,
+   "actual": "Low",
+   "predicted": "Low",
+   "probabilities": {
+    "High": 0.0,
+    "Medium": 0.123,
+    "Low": 0.876
+   },
+   "contributions_1y": 3023
+  },
+  {
+   "stratum": "20-99 followers",
+   "followers": 99,
+   "total_stars": 164,
+   "actual": "Low",
+   "predicted": "Medium",
+   "probabilities": {
+    "High": 0.062,
+    "Medium": 0.698,
+    "Low": 0.24
+   },
+   "contributions_1y": 1891
+  },
+  {
+   "stratum": "20-99 followers",
+   "followers": 93,
+   "total_stars": 115,
+   "actual": "Low",
+   "predicted": "Medium",
+   "probabilities": {
+    "High": 0.052,
+    "Medium": 0.787,
+    "Low": 0.161
+   },
+   "contributions_1y": 1420
+  },
+  {
+   "stratum": "20-99 followers",
+   "followers": 92,
+   "total_stars": 345,
+   "actual": "Low",
+   "predicted": "High",
+   "probabilities": {
+    "High": 0.487,
+    "Medium": 0.424,
+    "Low": 0.089
+   },
+   "contributions_1y": 20
+  },
+  {
+   "stratum": "20-99 followers",
+   "followers": 93,
+   "total_stars": 75,
+   "actual": "Medium",
+   "predicted": "Medium",
+   "probabilities": {
+    "High": 0.178,
+    "Medium": 0.536,
+    "Low": 0.286
+   },
+   "contributions_1y": 13
+  },
+  {
+   "stratum": "100+ followers",
+   "followers": 1470,
+   "total_stars": 1289,
+   "actual": "Low",
+   "predicted": "Medium",
+   "probabilities": {
+    "High": 0.142,
+    "Medium": 0.569,
+    "Low": 0.29
+   },
+   "contributions_1y": 45
+  },
+  {
+   "stratum": "100+ followers",
+   "followers": 1603,
+   "total_stars": 3188,
+   "actual": "Low",
+   "predicted": "Medium",
+   "probabilities": {
+    "High": 0.287,
+    "Medium": 0.642,
+    "Low": 0.07
+   },
+   "contributions_1y": 880
+  },
+  {
+   "stratum": "100+ followers",
+   "followers": 1587,
+   "total_stars": 3192,
+   "actual": "Low",
+   "predicted": "Medium",
+   "probabilities": {
+    "High": 0.357,
+    "Medium": 0.503,
+    "Low": 0.14
+   },
+   "contributions_1y": 34
+  },
+  {
+   "stratum": "100+ followers",
+   "followers": 637,
+   "total_stars": 866,
+   "actual": "Low",
+   "predicted": "Medium",
+   "probabilities": {
+    "High": 0.417,
+    "Medium": 0.464,
+    "Low": 0.119
+   },
+   "contributions_1y": 151
+  },
+  {
+   "stratum": "100+ followers",
+   "followers": 544,
+   "total_stars": 807,
+   "actual": "Low",
+   "predicted": "Low",
+   "probabilities": {
+    "High": 0.002,
+    "Medium": 0.139,
+    "Low": 0.859
+   },
+   "contributions_1y": 3
+  },
+  {
+   "stratum": "100+ followers",
+   "followers": 544,
+   "total_stars": 183,
+   "actual": "Low",
+   "predicted": "Low",
+   "probabilities": {
+    "High": 0.001,
+    "Medium": 0.022,
+    "Low": 0.977
+   },
+   "contributions_1y": 283
+  },
+  {
+   "stratum": "100+ followers",
+   "followers": 1441,
+   "total_stars": 711,
+   "actual": "Low",
+   "predicted": "Low",
+   "probabilities": {
+    "High": 0.007,
+    "Medium": 0.075,
+    "Low": 0.918
+   },
+   "contributions_1y": 772
+  },
+  {
+   "stratum": "100+ followers",
+   "followers": 2208,
+   "total_stars": 101,
+   "actual": "Low",
+   "predicted": "Low",
+   "probabilities": {
+    "High": 0.018,
+    "Medium": 0.358,
+    "Low": 0.624
+   },
+   "contributions_1y": 0
+  },
+  {
+   "stratum": "100+ followers",
+   "followers": 812,
+   "total_stars": 22,
+   "actual": "Low",
+   "predicted": "Medium",
+   "probabilities": {
+    "High": 0.069,
+    "Medium": 0.668,
+    "Low": 0.262
+   },
+   "contributions_1y": 0
+  },
+  {
+   "stratum": "100+ followers",
+   "followers": 401,
+   "total_stars": 1679,
+   "actual": "Low",
+   "predicted": "Medium",
+   "probabilities": {
+    "High": 0.165,
+    "Medium": 0.645,
+    "Low": 0.19
+   },
+   "contributions_1y": 13
+  },
+  {
+   "stratum": "100+ followers",
+   "followers": 503,
+   "total_stars": 24,
+   "actual": "Low",
+   "predicted": "Low",
+   "probabilities": {
+    "High": 0.034,
+    "Medium": 0.383,
+    "Low": 0.583
+   },
+   "contributions_1y": 84
+  },
+  {
+   "stratum": "100+ followers",
+   "followers": 398,
+   "total_stars": 86,
+   "actual": "Low",
+   "predicted": "Low",
+   "probabilities": {
+    "High": 0.022,
+    "Medium": 0.278,
+    "Low": 0.7
+   },
+   "contributions_1y": 4
+  },
+  {
+   "stratum": "100+ followers",
+   "followers": 2228,
+   "total_stars": 1413,
+   "actual": "Low",
+   "predicted": "Low",
+   "probabilities": {
+    "High": 0.0,
+    "Medium": 0.012,
+    "Low": 0.987
+   },
+   "contributions_1y": 36959
+  },
+  {
+   "stratum": "100+ followers",
+   "followers": 1696,
+   "total_stars": 2821,
+   "actual": "Low",
+   "predicted": "High",
+   "probabilities": {
+    "High": 0.445,
+    "Medium": 0.416,
+    "Low": 0.139
+   },
+   "contributions_1y": 192
+  },
+  {
+   "stratum": "100+ followers",
+   "followers": 1168,
+   "total_stars": 7518,
+   "actual": "Low",
+   "predicted": "Low",
+   "probabilities": {
+    "High": 0.055,
+    "Medium": 0.45,
+    "Low": 0.495
+   },
+   "contributions_1y": 5039
+  },
+  {
+   "stratum": "100+ followers",
+   "followers": 1407,
+   "total_stars": 177,
+   "actual": "Low",
+   "predicted": "Low",
+   "probabilities": {
+    "High": 0.005,
+    "Medium": 0.15,
+    "Low": 0.845
+   },
+   "contributions_1y": 4711
+  },
+  {
+   "stratum": "100+ followers",
+   "followers": 1229,
+   "total_stars": 49438,
+   "actual": "Low",
+   "predicted": "High",
+   "probabilities": {
+    "High": 0.591,
+    "Medium": 0.24,
+    "Low": 0.169
+   },
+   "contributions_1y": 7842
+  },
+  {
+   "stratum": "100+ followers",
+   "followers": 1816,
+   "total_stars": 17461,
+   "actual": "Low",
+   "predicted": "Low",
+   "probabilities": {
+    "High": 0.002,
+    "Medium": 0.468,
+    "Low": 0.53
+   },
+   "contributions_1y": 1699
+  },
+  {
+   "stratum": "100+ followers",
+   "followers": 3442,
+   "total_stars": 6703,
+   "actual": "Low",
+   "predicted": "Low",
+   "probabilities": {
+    "High": 0.0,
+    "Medium": 0.125,
+    "Low": 0.875
+   },
+   "contributions_1y": 25050
+  },
+  {
+   "stratum": "100+ followers",
+   "followers": 1656,
+   "total_stars": 3584,
+   "actual": "Low",
+   "predicted": "Low",
+   "probabilities": {
+    "High": 0.005,
+    "Medium": 0.209,
+    "Low": 0.786
+   },
+   "contributions_1y": 269
+  },
+  {
+   "stratum": "100+ followers",
+   "followers": 1205,
+   "total_stars": 16919,
+   "actual": "Low",
+   "predicted": "Low",
+   "probabilities": {
+    "High": 0.007,
+    "Medium": 0.132,
+    "Low": 0.861
+   },
+   "contributions_1y": 9
+  },
+  {
+   "stratum": "100+ followers",
+   "followers": 1031,
+   "total_stars": 71,
+   "actual": "Low",
+   "predicted": "Low",
+   "probabilities": {
+    "High": 0.0,
+    "Medium": 0.066,
+    "Low": 0.934
+   },
+   "contributions_1y": 12010
+  },
+  {
+   "stratum": "100+ followers",
+   "followers": 936,
+   "total_stars": 7988,
+   "actual": "Low",
+   "predicted": "Low",
+   "probabilities": {
+    "High": 0.003,
+    "Medium": 0.106,
+    "Low": 0.891
+   },
+   "contributions_1y": 1169
+  },
+  {
+   "stratum": "100+ followers",
+   "followers": 1423,
+   "total_stars": 6284,
+   "actual": "Low",
+   "predicted": "Low",
+   "probabilities": {
+    "High": 0.011,
+    "Medium": 0.189,
+    "Low": 0.8
+   },
+   "contributions_1y": 0
+  },
+  {
+   "stratum": "100+ followers",
+   "followers": 1811,
+   "total_stars": 1645,
+   "actual": "Low",
+   "predicted": "Low",
+   "probabilities": {
+    "High": 0.001,
+    "Medium": 0.078,
+    "Low": 0.922
+   },
+   "contributions_1y": 55
+  },
+  {
+   "stratum": "100+ followers",
+   "followers": 1226,
+   "total_stars": 298,
+   "actual": "Low",
+   "predicted": "Low",
+   "probabilities": {
+    "High": 0.019,
+    "Medium": 0.266,
+    "Low": 0.716
+   },
+   "contributions_1y": 88
+  },
+  {
+   "stratum": "100+ followers",
+   "followers": 1353,
+   "total_stars": 1617,
+   "actual": "Low",
+   "predicted": "Medium",
+   "probabilities": {
+    "High": 0.081,
+    "Medium": 0.465,
+    "Low": 0.454
+   },
+   "contributions_1y": 236
+  },
+  {
+   "stratum": "100+ followers",
+   "followers": 1029,
+   "total_stars": 2620,
+   "actual": "Low",
+   "predicted": "Low",
+   "probabilities": {
+    "High": 0.003,
+    "Medium": 0.194,
+    "Low": 0.803
+   },
+   "contributions_1y": 1220
+  },
+  {
+   "stratum": "100+ followers",
+   "followers": 1062,
+   "total_stars": 1683,
+   "actual": "Low",
+   "predicted": "Low",
+   "probabilities": {
+    "High": 0.0,
+    "Medium": 0.01,
+    "Low": 0.989
+   },
+   "contributions_1y": 1616
+  },
+  {
+   "stratum": "100+ followers",
+   "followers": 1547,
+   "total_stars": 49,
+   "actual": "Low",
+   "predicted": "Low",
+   "probabilities": {
+    "High": 0.027,
+    "Medium": 0.25,
+    "Low": 0.723
+   },
+   "contributions_1y": 646
+  },
+  {
+   "stratum": "100+ followers",
+   "followers": 1950,
+   "total_stars": 9110,
+   "actual": "Low",
+   "predicted": "Low",
+   "probabilities": {
+    "High": 0.033,
+    "Medium": 0.381,
+    "Low": 0.587
+   },
+   "contributions_1y": 486
+  },
+  {
+   "stratum": "100+ followers",
+   "followers": 1665,
+   "total_stars": 2242,
+   "actual": "Low",
+   "predicted": "Medium",
+   "probabilities": {
+    "High": 0.236,
+    "Medium": 0.468,
+    "Low": 0.297
+   },
+   "contributions_1y": 77
+  },
+  {
+   "stratum": "100+ followers",
+   "followers": 868,
+   "total_stars": 4559,
+   "actual": "Low",
+   "predicted": "Low",
+   "probabilities": {
+    "High": 0.01,
+    "Medium": 0.093,
+    "Low": 0.897
+   },
+   "contributions_1y": 8
+  },
+  {
+   "stratum": "100+ followers",
+   "followers": 899,
+   "total_stars": 9866,
+   "actual": "Low",
+   "predicted": "Low",
+   "probabilities": {
+    "High": 0.003,
+    "Medium": 0.181,
+    "Low": 0.816
+   },
+   "contributions_1y": 2184
+  },
+  {
+   "stratum": "100+ followers",
+   "followers": 979,
+   "total_stars": 1342,
+   "actual": "Low",
+   "predicted": "Low",
+   "probabilities": {
+    "High": 0.001,
+    "Medium": 0.121,
+    "Low": 0.878
+   },
+   "contributions_1y": 2
+  },
+  {
+   "stratum": "100+ followers",
+   "followers": 768,
+   "total_stars": 898,
+   "actual": "Low",
+   "predicted": "Medium",
+   "probabilities": {
+    "High": 0.082,
+    "Medium": 0.467,
+    "Low": 0.451
+   },
+   "contributions_1y": 1238
+  },
+  {
+   "stratum": "100+ followers",
+   "followers": 769,
+   "total_stars": 15,
+   "actual": "Low",
+   "predicted": "Low",
+   "probabilities": {
+    "High": 0.015,
+    "Medium": 0.329,
+    "Low": 0.656
+   },
+   "contributions_1y": 14070
+  },
+  {
+   "stratum": "100+ followers",
+   "followers": 636,
+   "total_stars": 2087,
+   "actual": "Low",
+   "predicted": "Low",
+   "probabilities": {
+    "High": 0.001,
+    "Medium": 0.104,
+    "Low": 0.896
+   },
+   "contributions_1y": 1675
+  },
+  {
+   "stratum": "100+ followers",
+   "followers": 598,
+   "total_stars": 520,
+   "actual": "Low",
+   "predicted": "Low",
+   "probabilities": {
+    "High": 0.022,
+    "Medium": 0.379,
+    "Low": 0.6
+   },
+   "contributions_1y": 2730
+  },
+  {
+   "stratum": "100+ followers",
+   "followers": 527,
+   "total_stars": 2604,
+   "actual": "Low",
+   "predicted": "Low",
+   "probabilities": {
+    "High": 0.0,
+    "Medium": 0.027,
+    "Low": 0.973
+   },
+   "contributions_1y": 2859
+  },
+  {
+   "stratum": "100+ followers",
+   "followers": 681,
+   "total_stars": 3005,
+   "actual": "Low",
+   "predicted": "Low",
+   "probabilities": {
+    "High": 0.004,
+    "Medium": 0.166,
+    "Low": 0.829
+   },
+   "contributions_1y": 2698
+  },
+  {
+   "stratum": "100+ followers",
+   "followers": 2066,
+   "total_stars": 9626,
+   "actual": "Low",
+   "predicted": "Low",
+   "probabilities": {
+    "High": 0.007,
+    "Medium": 0.073,
+    "Low": 0.921
+   },
+   "contributions_1y": 2
+  },
+  {
+   "stratum": "100+ followers",
+   "followers": 921,
+   "total_stars": 0,
+   "actual": "Low",
+   "predicted": "High",
+   "probabilities": {
+    "High": 0.926,
+    "Medium": 0.061,
+    "Low": 0.013
+   },
+   "contributions_1y": 65
+  },
+  {
+   "stratum": "100+ followers",
+   "followers": 1252,
+   "total_stars": 982,
+   "actual": "Low",
+   "predicted": "High",
+   "probabilities": {
+    "High": 0.471,
+    "Medium": 0.416,
+    "Low": 0.113
+   },
+   "contributions_1y": 0
+  },
+  {
+   "stratum": "100+ followers",
+   "followers": 1115,
+   "total_stars": 1410,
+   "actual": "Low",
+   "predicted": "Low",
+   "probabilities": {
+    "High": 0.0,
+    "Medium": 0.002,
+    "Low": 0.998
+   },
+   "contributions_1y": 5831
+  },
+  {
+   "stratum": "100+ followers",
+   "followers": 447,
+   "total_stars": 7,
+   "actual": "Low",
+   "predicted": "High",
+   "probabilities": {
+    "High": 0.969,
+    "Medium": 0.022,
+    "Low": 0.008
+   },
+   "contributions_1y": 0
+  },
+  {
+   "stratum": "100+ followers",
+   "followers": 509,
+   "total_stars": 131,
+   "actual": "Low",
+   "predicted": "Medium",
+   "probabilities": {
+    "High": 0.031,
+    "Medium": 0.522,
+    "Low": 0.446
+   },
+   "contributions_1y": 15
+  },
+  {
+   "stratum": "100+ followers",
+   "followers": 443,
+   "total_stars": 63,
+   "actual": "Low",
+   "predicted": "Medium",
+   "probabilities": {
+    "High": 0.03,
+    "Medium": 0.603,
+    "Low": 0.367
+   },
+   "contributions_1y": 0
+  },
+  {
+   "stratum": "100+ followers",
+   "followers": 2326,
+   "total_stars": 6017,
+   "actual": "Low",
+   "predicted": "Low",
+   "probabilities": {
+    "High": 0.023,
+    "Medium": 0.421,
+    "Low": 0.556
+   },
+   "contributions_1y": 107
+  },
+  {
+   "stratum": "100+ followers",
+   "followers": 2073,
+   "total_stars": 7022,
+   "actual": "Low",
+   "predicted": "Medium",
+   "probabilities": {
+    "High": 0.302,
+    "Medium": 0.473,
+    "Low": 0.225
+   },
+   "contributions_1y": 0
+  }
+ ]
+}
