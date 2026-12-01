@@ -178,7 +178,7 @@ Full methodology: [`methodology.md`](plugins/github-profile-audit/skills/github-
 | Behaviour and edge cases | Monotonicity, thresholds, empty accounts, organizations, URLs, no-token mode | ✅ |
 | Environments and pastes | Blocked sandboxes, proxies, rate limits, bad tokens, network down; pasted data with code fences, prose, wrong order, cut-off JSON, HTML pages, Firefox/Chrome viewers, other users' repos, 300+ repos | ✅ [`test_edge_cases.py`](evals/test_edge_cases.py) |
 | Live accuracy | [`evals/live_benchmark.py`](evals/live_benchmark.py) on 150 fresh random developers | ✅ measured: **59.3%** accuracy, 58.3% balanced (chance 33%), 6.7% severe errors ([results](evals/results/live_benchmark_2026-11-30.md)) |
-| Report quality | [`evals/report_rubric.md`](evals/report_rubric.md): 12 checks + 3 must-pass scenarios | ⏳ pending |
+| Report quality | [`evals/report_rubric.md`](evals/report_rubric.md): 12 checks + 3 must-pass scenarios | 🟡 in progress: 3 reports scored (latest **12/12**, 0 invented numbers since v1.4.1); scenarios pending ([results](evals/results/rubric_2026-12-01.md)) |
 
 ```bash
 python -m unittest discover -s evals -v                 # offline, no installs
