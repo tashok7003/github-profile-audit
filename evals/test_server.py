@@ -95,7 +95,8 @@ class ConnectorServer(unittest.TestCase):
         out, calls = self.call("audit_github_profile", {"username": "not valid!"})
         self.assertEqual((out["error_type"], calls), ("bad_input", 0))
         out, _ = self.call("audit_github_profile", {"username": "ghost-user-x"},
-                           {"/graphql": {"data": {"user": None}, "errors": [{"type": "NOT_FOUND", "message": "Could not resolve"}]}})
+                           {"/graphql": {"data": {"user": None}, "errors": [{"type": "NOT_FOUND", "message": "Could not resolve"}]},
+                            "/users/ghost-user-x": http_error(404)})
         self.assertEqual(out["error_type"], "not_found")
 
     def test_unexpected_failure_does_not_leak_details(self):

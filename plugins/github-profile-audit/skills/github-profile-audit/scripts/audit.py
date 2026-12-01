@@ -67,7 +67,10 @@ HOW_TO_READ = (
     "repos, fewer active days, a lower license share). For repo counts, activity and repo hygiene, more "
     "never raises risk, so a count listed as raising risk means 'too few'. Do not invent other reasons. "
     "Use repo_checks.missing_counts for totals (name lists are capped). Signals with controllable=false "
-    "(account age, hireable flag, repos-to-gists mix) are context only: never suggest changing them.")
+    "(account age, hireable flag, repos-to-gists mix) are context only: never suggest changing them. "
+    "The activity-trend model uses ONLY the previous year's activity (the *_prev_1y signals) plus stable "
+    "profile facts: explain its result with activity_trend's own drivers, never with this year's numbers "
+    "or the change between years.")
 
 
 # Signals a developer can change (the rest, e.g. account age, are context only).
@@ -384,7 +387,14 @@ def run(a) -> dict:
             try:
                 user = fetch_graphql_user(a.username, token)
             except AuditError as e:
-                if e.kind in ("not_found", "bad_input"):
+                if e.kind == "not_found":                  # GraphQL can't tell orgs from missing users
+                    owner = _request(f"https://api.github.com/users/{a.username}")   # 404 -> not_found
+                    if owner.get("type") != "User":
+                        raise AuditError(f"@{owner.get('login', a.username)} is an organization "
+                                         f"({owner.get('type')}) account, not a developer profile; "
+                                         "the audit only applies to individual developers", "not_a_user")
+                    raise
+                if e.kind == "bad_input":
                     raise
                 notes.append(f"full mode unavailable ({e.message}); fell back to no-token mode")
         if user is None:

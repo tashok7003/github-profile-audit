@@ -63,7 +63,7 @@ Visibility = followers (interest in the person) + stars (interest in their work)
    - `visibility.level` and `probabilities`: the verdict.
    - `visibility.raising_risk` / `lowering_risk`: the model's drivers, with values. `controllable: false` means context only (e.g. account age); never give advice on those.
    - `actual.band`: where the person really is today (from real followers and stars).
-   - `activity_trend` (full mode): slowdown risk with its own drivers.
+   - `activity_trend` (full mode): slowdown risk with its own drivers. The trend model sees **only the previous year's activity**, so explain it with those drivers, never with this year's numbers or the change between years.
    - `activity`: commits, PRs, reviews, active days for the last year.
    - `repo_checks`: forks %, stars, pinned repos, profile README, and **named repos** missing descriptions, licenses, topics or demo links. **Use `missing_counts` for totals**; the name lists are capped at 25.
    - `how_to_read`: a driver "raises risk" when its value is worse than typical for visible developers (e.g. *too few* repos or active days). For counts, activity and repo hygiene, more never raises risk. **Never invent other explanations.**

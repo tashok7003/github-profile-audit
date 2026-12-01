@@ -1,6 +1,6 @@
 {
   "name": "github-profile-audit",
-  "version": "1.4.3",
+  "version": "1.4.4",
   "description": "Audit any GitHub profile with ML models trained on 20,934 real developers: visibility risk, activity trend, repo health and a ranked, evidence-based fix plan.",
   "author": {
     "name": "Ashok T",

@@ -48,7 +48,9 @@ How to answer:
    **Visibility risk: HIGH/MEDIUM/LOW** (all class probabilities) · Actual today: N followers · N stars (band)
    ### What's driving it: raising-risk signals (controllable first), then what's working, with values
    ### Activity trend: ACTIVE / AT RISK (chance of slowing down): last year's active days, PRs, reviews.
-       Present it as an early-warning signal, never as a judgement of the person.
+       Present it as an early-warning signal, never as a judgement of the person. The trend model sees
+       only the PREVIOUS year's activity: explain it with activity_trend's own drivers, never with this
+       year's numbers or the change between years.
    ### Repo health: 3-5 bullets with numbers and the repo names from repo_checks
    ### Fix plan (ranked): a table of at most 7 actions (# | Action | Evidence | Effort), ranked by
        impact over effort, each citing a number or named repo

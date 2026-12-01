@@ -132,6 +132,15 @@ class Environments(unittest.TestCase):
         out = run(["some-org"], routes={"/users/some-org": org})
         self.assertEqual(out["error_type"], "not_a_user")
 
+    def test_organization_in_full_mode(self):
+        gql_null = {"data": {"user": None}, "errors": [{"type": "NOT_FOUND", "message": "Could not resolve to a User"}]}
+        org = dict(PROFILE, type="Organization", login="microsoft")
+        out = run(["microsoft"], token="t", routes={"/graphql": gql_null, "/users/microsoft": org})
+        self.assertEqual(out["error_type"], "not_a_user")
+        self.assertIn("organization", out["error"])
+        out = run(["ghost-xyz"], token="t", routes={"/graphql": gql_null, "/users/ghost-xyz": http_error(404)})
+        self.assertEqual(out["error_type"], "not_found")
+
     def test_invalid_usernames(self):
         for bad in ("bad user", "-dash", "x" * 45, "", "github.com/"):
             with self.subTest(bad=bad):

@@ -79,8 +79,8 @@ One request → one report:
 | **Quality** (model) | Visibility accuracy, 3 classes | **68.8%** (baseline 41.0%) | ≥ 70% next model version |
 | | Slowdowns caught (activity trend) | **63%** at 27% precision (18% base rate) | ≥ 35% precision at the same recall |
 | **Reliability** | Plugin vs original models | **100%** identical (1,500 rows) | stays 100% (offline tests) |
-| | Test suite (plugin + connector) | **65 / 65** passing | 100% on every release |
-| **Report quality** | [Report rubric](evals/report_rubric.md) score | **12/12** after the v1.4.1 fixes (first run: 12/12 and 10/12; [details](evals/results/rubric_2026-12-01.md)) | ≥ 11 / 12, 0 invented numbers |
+| | Test suite (plugin + connector) | **66 / 66** passing | 100% on every release |
+| **Report quality** | [Report rubric](evals/report_rubric.md) score | **11.25 / 12** average, latest single audit **12/12**, must-pass scenarios **3/3** ([details](evals/results/rubric_2026-12-01.md)) ✅ | ≥ 11 / 12, 0 invented numbers |
 | **Live accuracy** | [Live benchmark](evals/live_benchmark.py) on 150 fresh developers | **59.3%** (baseline 49.3%) ❌ 9.5 points below test | within 5 points of test accuracy (v4) |
 | | Severe errors (High ↔ Low) on fresh developers | **6.7%** ✅ | ≤ 10% |
 | **Outcome** (north star) | Users whose risk level improves on a re-audit after fixes | not measured yet | ≥ 50% of returning users |
@@ -90,7 +90,7 @@ One request → one report:
 
 | Now | Next | Later |
 |---|---|---|
-| Run the report-quality rubric | **v4: retrain with random GitHub users** to close the 9.5-point live gap | Monthly activity signals to catch slowdowns earlier |
+| ✅ Report-quality rubric (11.25 / 12, scenarios 3 / 3) | **v4: retrain with random GitHub users** to close the 9.5-point live gap | Monthly activity signals to catch slowdowns earlier |
 | ✅ Flag "legacy visibility" (popular but dormant) in reports | Re-audit comparison ("you moved from High 77% → Medium 52%") | Role-specific profiles (data analyst vs backend vs ML) |
 | Publish on Claude Code marketplaces and Agensi | One-click fixes (licenses, topics, descriptions) through the GitHub API, with user approval | Benchmarks by country and experience level |
 | Collect first user feedback | Batch mode for coaches (a class of students) | |
@@ -104,7 +104,7 @@ Testing on **150 developers the model had never seen** gave **59.3%** accuracy, 
 Big mistakes are still rare: only **6.7%** of profiles were rated at the opposite extreme.
 
 ---|---|---|
-| Run the report-quality rubric | **v4: retrain with random GitHub users** to close the 9.5-point live gap | |
+| ✅ Report-quality rubric (11.25 / 12, scenarios 3 / 3) | **v4: retrain with random GitHub users** to close the 9.5-point live gap | |
 | ✅ Flag "legacy visibility" (popular but dormant) in reports | Re-audit comparison ("you moved from High 77% → Medium 52%") | Monthly activity signals to catch slowdowns earlier |
 | Publish on Claude Code marketplaces and Agensi | One-click fixes (licenses, topics, descriptions) through the GitHub API, with user approval | Role-specific profiles (data analyst vs backend vs ML) |
 | Collect first user feedback | Batch mode for coaches (a class of students) | Benchmarks by country and experience level |
@@ -178,7 +178,7 @@ Full methodology: [`methodology.md`](plugins/github-profile-audit/skills/github-
 | Behaviour and edge cases | Monotonicity, thresholds, empty accounts, organizations, URLs, no-token mode | ✅ |
 | Environments and pastes | Blocked sandboxes, proxies, rate limits, bad tokens, network down; pasted data with code fences, prose, wrong order, cut-off JSON, HTML pages, Firefox/Chrome viewers, other users' repos, 300+ repos | ✅ [`test_edge_cases.py`](evals/test_edge_cases.py) |
 | Live accuracy | [`evals/live_benchmark.py`](evals/live_benchmark.py) on 150 fresh random developers | ✅ measured: **59.3%** accuracy, 58.3% balanced (chance 33%), 6.7% severe errors ([results](evals/results/live_benchmark_2026-11-30.md)) |
-| Report quality | [`evals/report_rubric.md`](evals/report_rubric.md): 12 checks + 3 must-pass scenarios | 🟡 in progress: 3 reports scored (latest **12/12**, 0 invented numbers since v1.4.1); scenarios pending ([results](evals/results/rubric_2026-12-01.md)) |
+| Report quality | [`evals/report_rubric.md`](evals/report_rubric.md): 12 checks + 3 must-pass scenarios | ✅ average **11.25 / 12**, scenarios **3 / 3**, 0 invented numbers since v1.4.1 ([results](evals/results/rubric_2026-12-01.md)) |
 
 ```bash
 python -m unittest discover -s evals -v                 # offline, no installs
