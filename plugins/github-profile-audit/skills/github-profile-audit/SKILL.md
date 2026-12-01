@@ -43,7 +43,7 @@ Visibility = followers (interest in the person) + stars (interest in their work)
      - `rate_limit`: suggest a token, or retrying after the limit resets.
      - `not_found`: confirm the spelling.
      - `bad_token`: ask the user to create a new token.
-     - `blocked`: this environment (e.g. Claude Code on the web, a locked-down sandbox) doesn't allow GitHub user data. Say so in one sentence, then offer **paste mode** (step 1b). **Never** produce an audit from web summaries, memory or guesses: the models need exact inputs.
+     - `blocked`: this environment (e.g. Claude Code on the web, a locked-down sandbox) doesn't allow GitHub user data. Say so in one sentence, then offer two options, in this order: (1) the **connector** in a normal Claude chat, the easiest route, giving the full audit with the activity trend (the first `works_in` entry has the URL and steps); (2) **paste mode** right here (step 1b). **Never** produce an audit from web summaries, memory or guesses: the models need exact inputs.
      - `bad_input`: the username isn't valid; ask for the correct one.
    - If the output has `warnings`, mention them briefly in the report (e.g. full mode fell back to no-token mode, or the repository list was incomplete).
 

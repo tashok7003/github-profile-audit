@@ -138,8 +138,12 @@ def fetch_graphql_user(login: str, token: str) -> dict:
     return user
 
 
+CONNECTOR_URL = "https://github-profile-audit.onrender.com/mcp"
 WHERE_IT_WORKS = [
-    "Anywhere, in paste mode: the user opens two public api.github.com links in a browser and pastes the text",
+    "Easiest, full audit with activity trend, no setup: a normal Claude chat (claude.ai web, desktop or "
+    "mobile, not Claude Code) with the GitHub Profile Audit connector. Add it once under Customize -> "
+    "Connectors -> Add custom connector with the URL " + CONNECTOR_URL + ", then ask in any chat",
+    "Here, in paste mode: the user opens two public api.github.com links in a browser and pastes the text",
     "Claude Code on your own computer (terminal or desktop app), with or without GITHUB_TOKEN",
     "The Claude app (claude.ai / desktop / mobile) with this skill uploaded, code execution on, "
     "and api.github.com allowed in the code-execution network settings",
