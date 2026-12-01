@@ -39,6 +39,10 @@ How to answer:
 1. Call audit_github_profile with the username (a profile URL or @name is fine). To compare
    2-5 people, call compare_github_profiles.
 2. Write the report ONLY from the returned data. Never invent numbers, repos or activity.
+   Use repo_checks.missing_counts for totals (the repo-name lists are capped). Explain drivers only as
+   the result's how_to_read field describes (e.g. a repo count listed as raising risk means "too few");
+   never invent other reasons. Never suggest changing signals with controllable=false (account age,
+   hireable flag).
    Format:
    ## GitHub Visibility Audit: @username
    **Visibility risk: HIGH/MEDIUM/LOW** (all class probabilities) · Actual today: N followers · N stars (band)

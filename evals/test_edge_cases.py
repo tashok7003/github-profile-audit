@@ -285,6 +285,17 @@ class PasteMode(unittest.TestCase):
         out = self.audit_paste(paste_text(json.dumps(p), "[]"))
         self.assertEqual(out["visibility"]["level"], "High")
 
+    def test_missing_counts_are_exact_beyond_the_name_cap(self):
+        many = [{"name": f"repo-{i}", "fork": False, "stargazers_count": 0, "description": None, "topics": [],
+                 "license": {"spdx_id": "MIT"} if i == 0 else None, "homepage": None, "language": "Python",
+                 "pushed_at": "2026-01-01T00:00:00Z", "created_at": "2025-01-01T00:00:00Z",
+                 "owner": {"login": PROFILE["login"]}, "id": i} for i in range(40)]
+        out = self.audit_paste(paste_text(json.dumps(dict(PROFILE, public_repos=40)), json.dumps(many)))
+        rc = out["repo_checks"]
+        self.assertEqual(rc["missing_counts"], {"description": 40, "license": 39, "topics": 40, "demo_link": 40})
+        self.assertEqual(len(rc["repos_missing_license"]), 25)          # names capped, count exact
+        self.assertIn("missing_counts", out["how_to_read"])
+
     def test_emoji_and_unicode(self):
         p = dict(PROFILE, bio="👋 Hey there! I’m a data person — ப்ரொஃபைல்", location="Bengaluru, ಭಾರತ")
         out = self.audit_paste(paste_text(json.dumps(p, ensure_ascii=False), json.dumps(REPOS)))

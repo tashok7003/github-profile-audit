@@ -65,7 +65,8 @@ Visibility = followers (interest in the person) + stars (interest in their work)
    - `actual.band`: where the person really is today (from real followers and stars).
    - `activity_trend` (full mode): slowdown risk with its own drivers.
    - `activity`: commits, PRs, reviews, active days for the last year.
-   - `repo_checks`: forks %, stars, pinned repos, profile README, and **named repos** missing descriptions, licenses, topics or demo links.
+   - `repo_checks`: forks %, stars, pinned repos, profile README, and **named repos** missing descriptions, licenses, topics or demo links. **Use `missing_counts` for totals**; the name lists are capped at 25.
+   - `how_to_read`: a driver "raises risk" when its value is worse than typical for visible developers (e.g. *too few* repos or active days). For counts, activity and repo hygiene, more never raises risk. **Never invent other explanations.**
    - `legacy_visibility` (full mode): `true` when the person is more visible than predicted but made fewer than 10 contributions in the last year. Explain it as visibility earned by past work that is at risk while the account is dormant.
    - `profile_fields`: bio, company, location, website, X/Twitter.
 
@@ -78,6 +79,7 @@ Visibility = followers (interest in the person) + stars (interest in their work)
    - Start from **controllable** `raising_risk` drivers, then `repo_checks` gaps, then empty `profile_fields`.
    - **Max 7 actions**, ranked by impact ÷ effort. Each action must cite concrete evidence, naming repos where possible ("`sales-dashboard` and `sql-practice` have no license").
    - Never suggest fake activity, follow-for-follow, buying stars, commit bots, or padding with forks.
+   - Don't suggest changing context-only signals (`controllable: false`: account age, the hireable flag, the repos-to-gists mix) as ways to raise visibility.
 
 5. **Respond in this format:**
    ```

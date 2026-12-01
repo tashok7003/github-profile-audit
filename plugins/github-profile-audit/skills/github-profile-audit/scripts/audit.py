@@ -61,6 +61,15 @@ for _k, _v in _ACT.items():
     LABELS[f"{_k}_1y"] = f"{_v} (last year)"
     LABELS[f"{_k}_prev_1y"] = f"{_v} (previous year)"
 
+HOW_TO_READ = (
+    "raising_risk / lowering_risk compare this profile with the average developer in the training data: a "
+    "signal raises risk when its value is worse than typical for visible developers (e.g. fewer original "
+    "repos, fewer active days, a lower license share). For repo counts, activity and repo hygiene, more "
+    "never raises risk, so a count listed as raising risk means 'too few'. Do not invent other reasons. "
+    "Use repo_checks.missing_counts for totals (name lists are capped). Signals with controllable=false "
+    "(account age, hireable flag, repos-to-gists mix) are context only: never suggest changing them.")
+
+
 # Signals a developer can change (the rest, e.g. account age, are context only).
 FIXED = {"account_age_days", "account_age_at_cutoff", "repo_gist_ratio", "hireable"}
 
@@ -247,19 +256,24 @@ def repo_checks_rest(login: str, repos: list) -> dict:
 
 def _checks(login, own, forks, total, pinned, readme):
     own = sorted(own, key=lambda r: r["stars"], reverse=True)
-    missing = lambda key: [r["name"] for r in own if not r[key] and r["name"].lower() != login.lower()]
-    return {
+    checked = [r for r in own if r["name"].lower() != login.lower()]     # the profile-README repo is exempt
+    missing = {key: [r["name"] for r in checked if not r[key]]
+               for key in ("description", "license", "topics", "homepage")}
+    names = {"description": "description", "license": "license", "topics": "topics", "homepage": "demo_link"}
+    out = {
         "original_repos": len(own), "fork_repos": forks,
         "forks_pct": round(100 * forks / total) if total else 0,
         "total_stars": sum(r["stars"] for r in own),
         "pinned_repos": pinned, "has_profile_readme": readme,
         "top_languages": [l for l, _ in Counter(r["language"] for r in own if r["language"]).most_common(5)],
-        "repos_missing_description": missing("description")[:10],
-        "repos_missing_license": missing("license")[:10],
-        "repos_missing_topics": missing("topics")[:10],
-        "repos_missing_demo_link": missing("homepage")[:10],
-        "top_repos": [{k: r[k] for k in ("name", "stars", "description")} for r in own[:5]],
+        "repos_checked": len(checked),
+        # exact totals: always use these for counts; the name lists below are capped at 25
+        "missing_counts": {names[k]: len(v) for k, v in missing.items()},
     }
+    for k, v in missing.items():
+        out[f"repos_missing_{names[k]}"] = v[:25]
+    out["top_repos"] = [{k: r[k] for k in ("name", "stars", "description")} for r in own[:5]]
+    return out
 
 
 # ---------------------------------------------------------------- report
@@ -421,6 +435,7 @@ def run(a) -> dict:
         }
     if notes:
         out["warnings"] = notes
+    out["how_to_read"] = HOW_TO_READ
     out["note"] = ("Followers and stars are never model inputs; predictions come from activity and "
                    "profile signals. Associations from 20,934 developers, not guarantees.")
     return out
