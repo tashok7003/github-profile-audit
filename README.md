@@ -92,8 +92,8 @@ One request → one report:
 |---|---|---|
 | ✅ Report-quality rubric (11.25 / 12, scenarios 3 / 3) | **v4: retrain with random GitHub users** to close the 9.5-point live gap | Monthly activity signals to catch slowdowns earlier |
 | ✅ Flag "legacy visibility" (popular but dormant) in reports | Re-audit comparison ("you moved from High 77% → Medium 52%") | Role-specific profiles (data analyst vs backend vs ML) |
-| Publish on Claude Code marketplaces and Agensi | One-click fixes (licenses, topics, descriptions) through the GitHub API, with user approval | Benchmarks by country and experience level |
-| Collect first user feedback | Batch mode for coaches (a class of students) | |
+| ✅ Claude connector: no-setup use in Claude web, desktop and mobile | One-click fixes (licenses, topics, descriptions) through the GitHub API, with user approval | Benchmarks by country and experience level |
+| Publish on Claude Code marketplaces and Agensi; collect first user feedback | Batch mode for coaches (a class of students) | |
 
 ## 7. What the live test taught us
 
@@ -102,12 +102,6 @@ Testing on **150 developers the model had never seen** gave **59.3%** accuracy, 
 2. **"Legacy visibility" is a blind spot.** 4 of the 10 biggest misses had **zero contributions last year** but popular older work. The model reads *current* behaviour, so it rates them as at risk. *Action:* the audit now flags this case (`legacy_visibility`), so the report explains it instead of contradicting the user's reality.
 
 Big mistakes are still rare: only **6.7%** of profiles were rated at the opposite extreme.
-
----|---|---|
-| ✅ Report-quality rubric (11.25 / 12, scenarios 3 / 3) | **v4: retrain with random GitHub users** to close the 9.5-point live gap | |
-| ✅ Flag "legacy visibility" (popular but dormant) in reports | Re-audit comparison ("you moved from High 77% → Medium 52%") | Monthly activity signals to catch slowdowns earlier |
-| Publish on Claude Code marketplaces and Agensi | One-click fixes (licenses, topics, descriptions) through the GitHub API, with user approval | Role-specific profiles (data analyst vs backend vs ML) |
-| Collect first user feedback | Batch mode for coaches (a class of students) | Benchmarks by country and experience level |
 
 ---
 
