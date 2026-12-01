@@ -80,7 +80,7 @@ One request → one report:
 | | Slowdowns caught (activity trend) | **63%** at 27% precision (18% base rate) | ≥ 35% precision at the same recall |
 | **Reliability** | Plugin vs original models | **100%** identical (1,500 rows) | stays 100% (offline tests) |
 | | Test suite (plugin + connector) | **65 / 65** passing | 100% on every release |
-| **Report quality** | [Report rubric](evals/report_rubric.md) score | first 2 reports: **12/12** and **10/12** (one wrong count from a capped list, fixed in v1.4.1) | ≥ 11 / 12, 0 invented numbers |
+| **Report quality** | [Report rubric](evals/report_rubric.md) score | **12/12** after the v1.4.1 fixes (first run: 12/12 and 10/12; [details](evals/results/rubric_2026-12-01.md)) | ≥ 11 / 12, 0 invented numbers |
 | **Live accuracy** | [Live benchmark](evals/live_benchmark.py) on 150 fresh developers | **59.3%** (baseline 49.3%) ❌ 9.5 points below test | within 5 points of test accuracy (v4) |
 | | Severe errors (High ↔ Low) on fresh developers | **6.7%** ✅ | ≤ 10% |
 | **Outcome** (north star) | Users whose risk level improves on a re-audit after fixes | not measured yet | ≥ 50% of returning users |
