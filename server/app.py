@@ -69,7 +69,8 @@ mcp = MCPServer(
     name="GitHub Profile Audit",
     instructions=REPORT_GUIDE,
     website_url="https://github.com/tashok7003/github-profile-audit",
-    version="1.0.0",
+    version=__import__("json").loads((ROOT / "plugins/github-profile-audit/.claude-plugin/plugin.json")
+                                      .read_text())["version"],
 )
 
 _cache: OrderedDict = OrderedDict()
@@ -103,6 +104,7 @@ def _audit(username: str) -> dict:
                 "error_type": "rate_limit"}
     try:
         result = audit.audit_user(login)
+        result["service_version"] = f"{PLUGIN_VERSION} ({COMMIT})"
     except AuditError as e:
         result = {"error": e.message, "error_type": e.kind}
         if e.kind == "blocked":
@@ -146,9 +148,15 @@ def compare_github_profiles(usernames: list[str]) -> dict:
             "note": f"At most {MAX_COMPARE} profiles per comparison." if len(usernames) > MAX_COMPARE else ""}
 
 
+PLUGIN_VERSION = __import__("json").loads(
+    (ROOT / "plugins/github-profile-audit/.claude-plugin/plugin.json").read_text())["version"]
+COMMIT = (os.environ.get("RENDER_GIT_COMMIT") or "local")[:7]          # set by Render on each deploy
+
+
 @mcp.custom_route("/health", methods=["GET"])
 async def health(request: Request) -> JSONResponse:
-    return JSONResponse({"status": "ok", "token_configured": bool(audit.find_token())})
+    return JSONResponse({"status": "ok", "version": PLUGIN_VERSION, "commit": COMMIT,
+                         "token_configured": bool(audit.find_token())})
 
 
 @mcp.custom_route("/", methods=["GET"])

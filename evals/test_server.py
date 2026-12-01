@@ -133,7 +133,9 @@ class ConnectorServer(unittest.TestCase):
             self.assertEqual(self.client.get(path).status_code, 404)
 
     def test_health_and_home(self):
-        self.assertEqual(self.client.get("/health").json()["status"], "ok")
+        h = self.client.get("/health").json()
+        self.assertEqual(h["status"], "ok")
+        self.assertRegex(h["version"], r"^\d+\.\d+\.\d+$")
         self.assertTrue(self.client.get("/").json()["connector_url"].endswith("/mcp"))
 
 
