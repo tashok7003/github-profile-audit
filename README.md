@@ -79,7 +79,7 @@ One request → one report:
 | **Quality** (model) | Visibility accuracy, 3 classes | **68.8%** (baseline 41.0%) | ≥ 70% next model version |
 | | Slowdowns caught (activity trend) | **63%** at 27% precision (18% base rate) | ≥ 35% precision at the same recall |
 | **Reliability** | Plugin vs original models | **100%** identical (1,500 rows) | stays 100% (offline tests) |
-| | Test suite (plugin + connector) | **62 / 62** passing | 100% on every release |
+| | Test suite (plugin + connector) | **64 / 64** passing | 100% on every release |
 | **Report quality** | [Report rubric](evals/report_rubric.md) score | not measured yet | ≥ 11 / 12, 0 invented numbers |
 | **Live accuracy** | [Live benchmark](evals/live_benchmark.py) on 150 fresh developers | **59.3%** (baseline 49.3%) ❌ 9.5 points below test | within 5 points of test accuracy (v4) |
 | | Severe errors (High ↔ Low) on fresh developers | **6.7%** ✅ | ≤ 10% |

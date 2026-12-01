@@ -116,6 +116,22 @@ class ConnectorServer(unittest.TestCase):
             out, _ = self.call("compare_github_profiles", {"usernames": names})
         self.assertEqual(len(out["profiles"]), 5)
 
+    def test_get_on_mcp_endpoint_is_rejected_quickly(self):
+        """A stateless JSON server must answer GET with 405, not an endless event stream
+        (a hanging GET can make Claude wrongly start an OAuth sign-in)."""
+        r = self.client.get("/mcp", headers={"Accept": "text/event-stream"})
+        self.assertEqual((r.status_code, r.headers.get("allow")), (405, "POST"))
+        self.assertEqual(self.client.delete("/mcp").status_code, 405)
+
+    def test_no_auth_challenge(self):
+        r = self.client.post("/mcp", headers=HEADERS, json={"jsonrpc": "2.0", "id": 1, "method": "initialize",
+                             "params": {"protocolVersion": "2025-06-18", "capabilities": {},
+                                        "clientInfo": {"name": "claude-ai", "version": "1"}}})
+        self.assertEqual(r.status_code, 200)
+        self.assertIsNone(r.headers.get("www-authenticate"))
+        for path in ("/.well-known/oauth-protected-resource", "/.well-known/oauth-authorization-server"):
+            self.assertEqual(self.client.get(path).status_code, 404)
+
     def test_health_and_home(self):
         self.assertEqual(self.client.get("/health").json()["status"], "ok")
         self.assertTrue(self.client.get("/").json()["connector_url"].endswith("/mcp"))

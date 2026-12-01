@@ -158,9 +158,26 @@ async def home(request: Request) -> JSONResponse:
 
 
 # Public server: DNS-rebinding protection is for servers on localhost, so it is off here.
-app = mcp.streamable_http_app(
+_mcp_app = mcp.streamable_http_app(
     stateless_http=True,
     json_response=True,
     host="0.0.0.0",
     transport_security=TransportSecuritySettings(enable_dns_rebinding_protection=False),
 )
+
+
+async def app(scope, receive, send):
+    """ASGI entry point.
+
+    This server is stateless and answers every request with JSON, so it has no event stream to
+    offer: GET and DELETE on /mcp get 405, as the MCP Streamable HTTP spec allows. Without this,
+    a GET opens a stream that never sends anything, and a client probing the server can time out
+    and wrongly fall back to an OAuth sign-in flow.
+    """
+    if scope["type"] == "http" and scope["path"].rstrip("/") == "/mcp" and scope["method"] in ("GET", "DELETE"):
+        await send({"type": "http.response.start", "status": 405,
+                    "headers": [(b"allow", b"POST"), (b"content-type", b"application/json")]})
+        await send({"type": "http.response.body",
+                    "body": b'{"error":"This MCP endpoint accepts POST requests only."}'})
+        return
+    await _mcp_app(scope, receive, send)
